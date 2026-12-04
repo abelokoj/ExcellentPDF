@@ -1,21 +1,22 @@
-# ADR 0003: MuPDF 1.28.5 as vendored by SumatraPDF
+# ADR 0003: Upstream Artifex MuPDF with EcclesiaPDF Patch Series
 
-- **Status:** accepted
-- **Date:** 2026-11-09
+- **Status:** accepted (updated 2026-12-02: decoupled from SumatraPDF onto upstream Artifex MuPDF 1.28.7)
+- **Date:** 2026-11-09 (revised 2026-12-02)
 - **Decision:** D3 (plan §3)
 
 ## Context
 
-EcclesiaPDF replaces SumatraPDF Enhanced and must render at least as well, across PDF, EPUB, XPS, CBZ and images.
+EcclesiaPDF originally imported MuPDF 1.28.5 from SumatraPDF's downstream fork (`third_party/sumatra/` + 76 SumatraPDF patches). Tracking upstream Artifex MuPDF directly gives immediate access to upstream security fixes, layout improvements, and future releases (1.28.7, 1.29+) without depending on SumatraPDF's release cycle or carrying SumatraPDF GPL-3.0 code.
 
 ## Decision
 
-Use MuPDF 1.28.5 as vendored by upstream SumatraPDF, with its 70 patches, plus SumatraPDF Enhanced's six annotation patches renumbered `0088`–`0093` (plan §6.1). No PDFium, no pdf.js, no other engine.
-
-## Why
-
-The same rendering, format coverage and fixes as SumatraPDF. MuPDF also gives annotations, redaction, forms, signatures, text, OCR and writers.
+1. Vendor **vanilla upstream Artifex MuPDF** (`1.28.7`, tag `7f219ad8`) directly in `third_party/mupdf/`.
+2. Maintain **7 clean, non-overlapping EcclesiaPDF patches** in `third_party/mupdf-patches/` covering performance, image codecs, RTL/BiDi text extraction, annotation appearances, HTML/EPUB layout + Knuth-Plass justification + Windows path wrapping, Typst-parity hyphenation, and SVG math typography.
+3. Own all external MuPDF extensions directly in EcclesiaPDF (`crates/ecclesia-mupdf-sys/csrc/ecclesia/` and `crates/ecclesia-mupdf/src/`): built-in font callback bridge, teardown-safe HarfBuzz allocator, pure-Rust `jxl-oxide` JPEG-XL decoder, and native GB/T 33190 OFD document handler.
+4. Upgrade upstream MuPDF directly via `scripts/update-mupdf.ps1 -Tag <tag>`.
 
 ## Consequences
 
-`third_party/mupdf` changes only through `third_party/mupdf-patches/`, following SumatraPDF's process. The move to MuPDF 1.29 follows SumatraPDF's update procedure (research note R1.5).
+- Zero `third_party/sumatra/` or `jxldec/` code remains in the repository.
+- Unused `source/tools/*.c` CLI binaries and legacy SumatraPDF shims are no longer compiled.
+- Any upstream MuPDF point release or major release can be pulled directly from Artifex and replayed against our 7 patches.

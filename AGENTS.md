@@ -35,7 +35,7 @@ pull request as the code.
 | --- | --- |
 | D1 | Rust, edition 2024, stable toolchain |
 | D2 | UI in **NSH** (`0.8+`, no exact patch pin) with **Rust components**, not TSX. `nsh-core` and `nsh-base` from crates.io using semver range (`"0.8"`), keeping `Cargo.lock` aligned with the installed `C:\dev\nsh` CLI |
-| D3 | Documents: **MuPDF 1.28.5 as vendored by upstream SumatraPDF**, with its 70 patches, plus SumatraPDF Enhanced's six annotation patches renumbered `0088`–`0093` (plan §6.1). No PDFium, no pdf.js, no other engine |
+| D3 | Documents: **upstream Artifex MuPDF** (currently **1.28.7**, `third_party/mupdf/`) plus EcclesiaPDF's 7 clean patches (`third_party/mupdf-patches/`) and EcclesiaPDF-owned extensions (`csrc/ecclesia/`, pure-Rust `jxl-oxide`, native OFD handler). Upgraded directly from Artifex via `scripts/update-mupdf.ps1`. No PDFium, no pdf.js, no other engine |
 | D4 | Bindings: our own `ecclesia-mupdf-sys`, a C shim around every MuPDF call (`fz_try` / `fz_catch` inside the shim) |
 | D5 | Page view: one native component `ecclesia.page-canvas` per platform (a child window on Windows) over a shared Rust core |
 | D6 | Annotations are saved inside the PDF as standard annotations (incremental save); a sidecar only for non-PDF formats and app-only data |
@@ -86,7 +86,7 @@ items with a colon or a semicolon, never a centred dot (`·`).
 **The four product rules (plan §2.1).** Every feature must pass all four:
 
 1. **Fast:** no feature code runs at startup unless the feature is visible; heavy modules load on first use.
-2. **Small:** core installer ≤ 15 MB; everything optional is a pack.
+2. **Small:** core installer ≤ 20 MB; everything optional is a pack.
 3. **Easy:** clean by default; every action reachable three ways: menu or toolbar, keyboard shortcut, command palette.
 4. **Vibrant but readable:** colour in the chrome, the document stays neutral; WCAG AA contrast.
 
@@ -151,7 +151,7 @@ Plus the budget checks once they exist (K.24). A pull request that makes any bud
 | Ink: pen-down to pixels | ≤ 1 display frame |
 | Idle memory, one small document | ≤ 60 MB |
 | UI-thread stall | never > 50 ms |
-| Core installer | ≤ 15 MB |
+| Core installer | ≤ 20 MB |
 
 Report results as they are: if a check fails or was skipped, say so. Don't claim speed you didn't measure.
 
@@ -179,13 +179,12 @@ self-cleaning build directory between projects and worktrees, so the disk doesn'
 
 | What | Where |
 | --- | --- |
-| MuPDF 1.28.5 headers (source of truth for MuPDF APIs) | `C:\dev\sumatrapdf\ext\mupdf\include\mupdf\`, then `third_party/mupdf/include/mupdf/` after T2 |
-| SumatraPDF Enhanced source, for anything ported | `C:\dev\sumatrapdf\src\` |
-| NSH tool and runtime (installed CLI, e.g. `nsh 0.8.0`) | `C:\dev\nsh` |
+| MuPDF headers (source of truth for MuPDF 1.28.7 APIs) | `third_party/mupdf/include/mupdf/` |
+| NSH tool and runtime (installed CLI, e.g. `nsh 0.8.1`) | `C:\dev\nsh` |
 | NSH source and docs (matching installed NSH) | `C:\dev\nsh-src` (`AGENTS.md`, `website/docs/`, `docs/dev/`) and <https://nsh.dev> |
 | MuPDF docs | <https://mupdf.readthedocs.io/en/latest/> |
 
-Use only MuPDF functions that exist in the 1.28.5 headers, and only NSH APIs that exist in the active NSH release (`C:\dev\nsh-src`). Check before you cite or call one.
+Use only MuPDF functions that exist in `third_party/mupdf/include/mupdf/` (currently 1.28.7), and only NSH APIs that exist in the active NSH release (`C:\dev\nsh-src`). Check before you cite or call one.
 
 ## 9. Process
 

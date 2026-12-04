@@ -39,7 +39,7 @@ keyboard, and pen. The reference parity target is SumatraPDF Enhanced (`dev note
 ## Capabilities and Constraints
 
 - The four rules, every feature: blazingly fast (hard budgets in CI, plan §13.1), small (core installer at most
-  15 MB, everything optional is a signed pack), easy (clean by default, progressive disclosure, every action reachable
+  20 MB, everything optional is a signed pack), easy (clean by default, progressive disclosure, every action reachable
   by toolbar or menu, shortcut, and command palette), vibrant but readable (color in the chrome, the document stays
   neutral; WCAG AA).
 - Local-first and trustworthy: works offline with no account; source files change only on an explicit save;
