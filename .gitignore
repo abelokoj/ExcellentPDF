@@ -10,3 +10,6 @@
 
 # Installers built by packaging/
 /dist/
+
+# Local downloaded dictionary corpora
+/Dictionaries/
