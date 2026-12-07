@@ -13,3 +13,6 @@
 
 # Local downloaded dictionary corpora
 /Dictionaries/
+
+# Local generated stress-test files (~1.7 GB)
+/dev notes/stress test/
