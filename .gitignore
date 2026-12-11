@@ -16,3 +16,7 @@
 
 # Local generated stress-test files (~1.7 GB)
 /dev notes/stress test/
+
+# Local build/script caches
+__pycache__/
+**/.cargo-ok

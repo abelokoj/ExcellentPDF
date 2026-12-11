@@ -34,7 +34,7 @@ pull request as the code.
 | # | Decision |
 | --- | --- |
 | D1 | Rust, edition 2024, stable toolchain |
-| D2 | UI in **NSH** (`0.8+`, no exact patch pin) with **Rust components**, not TSX. `nsh-core` and `nsh-base` from crates.io using semver range (`"0.8"`), keeping `Cargo.lock` aligned with the installed `C:\dev\nsh` CLI |
+| D2 | UI in **NSH** (`0.9+`, no exact patch pin) with **Rust components**, not TSX. `nsh-core` and `nsh-base` from crates.io using semver range (`"0.9"`), keeping `Cargo.lock` aligned with the installed `C:\dev\nsh` CLI |
 | D3 | Documents: **upstream Artifex MuPDF** (currently **1.28.7**, `third_party/mupdf/`) plus EcclesiaPDF's 7 clean patches (`third_party/mupdf-patches/`) and EcclesiaPDF-owned extensions (`csrc/ecclesia/`, pure-Rust `jxl-oxide`, native OFD handler). Upgraded directly from Artifex via `scripts/update-mupdf.ps1`. No PDFium, no pdf.js, no other engine |
 | D4 | Bindings: our own `ecclesia-mupdf-sys`, a C shim around every MuPDF call (`fz_try` / `fz_catch` inside the shim) |
 | D5 | Page view: one native component `ecclesia.page-canvas` per platform (a child window on Windows) over a shared Rust core |
@@ -180,7 +180,7 @@ self-cleaning build directory between projects and worktrees, so the disk doesn'
 | What | Where |
 | --- | --- |
 | MuPDF headers (source of truth for MuPDF 1.28.7 APIs) | `third_party/mupdf/include/mupdf/` |
-| NSH tool and runtime (installed CLI, e.g. `nsh 0.8.1`) | `C:\dev\nsh` |
+| NSH tool and runtime (installed CLI, e.g. `nsh 0.9.0`) | `C:\dev\nsh` |
 | NSH source and docs (matching installed NSH) | `C:\dev\nsh-src` (`AGENTS.md`, `website/docs/`, `docs/dev/`) and <https://nsh.dev> |
 | MuPDF docs | <https://mupdf.readthedocs.io/en/latest/> |
 
