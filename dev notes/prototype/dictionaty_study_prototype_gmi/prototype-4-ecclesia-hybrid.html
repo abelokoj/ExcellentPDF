@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Default - Ecclesia Hybrid | EcclesiaPDF Dictionary & Study</title>
+  <style>
+    :root {
+      --bg: #F7F8FA;
+      --surface: #FFFFFF;
+      --surface-soft: #F1F4F8;
+      --ink: #121824;
+      --ink-2: #4A5568;
+      --ink-3: #6E7B91;
+      --rule: #DCE2EC;
+      --accent: #1E3A8A;
+      --accent-soft: #EBF0FF;
+      --teal: #0F6B5B;
+      --teal-soft: #E3F3F0;
+      --gold: #9A5B13;
+      --gold-soft: #FDF5E6;
+      --rose: #B42318;
+      --rose-soft: #FEF2F2;
+      --dict-font: Georgia, "Iowan Old Style", serif;
+      --dict-size: 14px;
+      --dict-lh: 1.55;
+      --sans: "Segoe UI Variable Text", "Segoe UI", -apple-system, sans-serif;
+      --mono: "Cascadia Mono", Consolas, monospace;
+      --shadow: 0 20px 50px rgba(15, 23, 42, 0.14);
+    }
+    [data-theme="dark"] {
+      --bg: #0F131A;
+      --surface: #171C26;
+      --surface-soft: #1F2634;
+      --ink: #EEF2F8;
+      --ink-2: #A6B2C6;
+      --ink-3: #76849C;
+      --rule: #2A3244;
+      --accent: #7EA6FF;
+      --accent-soft: #1B2947;
+      --teal: #2DD4BF;
+      --teal-soft: #132E2C;
+      --gold: #F5B968;
+      --gold-soft: #2D2316;
+      --rose: #F87171;
+      --rose-soft: #31171A;
+      --shadow: 0 24px 60px rgba(0, 0, 0, 0.58);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--ink); font-family: var(--sans); }
+    .topbar {
+      position: sticky; top: 0; z-index: 40; background: var(--surface); border-bottom: 1px solid var(--rule);
+      padding: 10px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: baseline; gap: 10px; }
+    .brand strong { font-family: Georgia, serif; font-size: 17px; }
+    .brand span { font-size: 12px; color: var(--ink-3); }
+    .nav { display: inline-flex; border: 1px solid var(--rule); border-radius: 8px; padding: 2px; background: var(--surface-soft); }
+    .nav button {
+      border: 0; background: transparent; color: var(--ink-2); padding: 6px 12px; border-radius: 6px;
+      font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+    .nav button.active { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    .btn {
+      border: 1px solid var(--rule); background: var(--surface); color: var(--ink);
+      padding: 6px 11px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer;
+      text-decoration: none; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+    }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    [data-theme="dark"] .btn-primary { color: #0B1220; }
+    .btn.saved { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+
+    .settings-strip {
+      background: var(--surface); border-bottom: 1px solid var(--rule);
+      padding: 8px 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px; font-size: 12px;
+    }
+    .settings-strip label { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-2); font-weight: 600; }
+    .settings-strip select, .settings-strip input[type="range"] { font-size: 12px; }
+
+    .view { display: none; }
+    .view.active { display: block; }
+    .reader-grid { display: grid; grid-template-columns: 1fr 0px; min-height: calc(100vh - 94px); transition: grid-template-columns 180ms ease; }
+    .reader-grid.pinned { grid-template-columns: minmax(480px, 1fr) 460px; }
+    .reader-col { padding: 30px 32px 70px; display: flex; flex-direction: column; align-items: center; }
+    .pdf-card {
+      max-width: 740px; width: 100%; background: var(--surface); border: 1px solid var(--rule);
+      border-radius: 8px; padding: 42px 52px;
+    }
+    .pdf-card p { font-family: Georgia, serif; font-size: 17.5px; line-height: 2.35; margin: 0 0 18px; }
+
+    .ww-wrap { display: inline-flex; flex-direction: column; align-items: center; position: relative; }
+    .ww-ruby {
+      position: absolute; top: -14px; font-size: 10px; font-weight: 700; white-space: nowrap;
+      color: var(--accent); background: var(--accent-soft); padding: 1px 6px; border-radius: 6px;
+      opacity: 0; pointer-events: none; transition: opacity 150ms ease;
+    }
+    .ww-wrap.show-ruby .ww-ruby { opacity: 1; }
+    .tok {
+      border: 0; font: inherit; line-height: 1.35; padding: 1px 4px; border-radius: 4px; cursor: pointer;
+    }
+    .tok.f1 { background: #E0F2FE; color: #0369A1; }
+    .tok.f2, .tok.f3 { background: var(--gold-soft); color: var(--gold); }
+    .tok.f4 { background: var(--teal-soft); color: var(--teal); }
+    .tok.f5 { background: transparent; color: inherit; border-bottom: 1.5px dotted var(--accent); }
+
+    .popover {
+      position: fixed; width: 460px; max-height: min(650px, calc(100vh - 110px)); overflow-y: auto;
+      background: var(--surface); border: 1px solid var(--rule); border-top: 3px solid var(--accent);
+      border-radius: 10px; box-shadow: var(--shadow); z-index: 60; display: none;
+    }
+    .popover.open { display: block; }
+    .rail { border-left: 1px solid var(--rule); background: var(--surface); overflow-y: auto; height: calc(100vh - 94px); position: sticky; top: 94px; display: none; }
+    .reader-grid.pinned .rail { display: block; }
+
+    .dict-inner { padding: 16px 18px 18px; font-family: var(--dict-font); font-size: var(--dict-size); line-height: var(--dict-lh); }
+    .dict-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .dict-word { font-size: calc(var(--dict-size) * 1.65); font-weight: 700; margin: 0; line-height: 1.15; }
+    .fam-bar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin: 10px 0; }
+    .fam-btn {
+      border: 1px solid var(--rule); background: var(--surface-soft); color: var(--ink-2);
+      padding: 4px; border-radius: 5px; font-size: 11px; font-weight: 700; cursor: pointer; font-family: var(--sans);
+    }
+    .fam-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .rel-box {
+      padding: 9px 11px; background: var(--surface-soft); border: 1px solid var(--rule); border-radius: 7px;
+      margin: 8px 0 12px; display: flex; flex-direction: column; gap: 6px; font-family: var(--sans);
+    }
+    .rel-row { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+    .rel-lbl { font-size: 10.5px; font-weight: 700; color: var(--ink-3); min-width: 58px; }
+    .pill { border: 0; padding: 2px 8px; border-radius: 99px; font-size: 11.5px; font-weight: 600; cursor: pointer; }
+    .pill.syn { background: var(--accent-soft); color: var(--accent); }
+    .pill.ant { background: var(--rose-soft); color: var(--rose); }
+    .pill.rel { background: var(--teal-soft); color: var(--teal); }
+    .band { border: 1px solid var(--rule); border-left: 3px solid var(--accent); border-radius: 6px; padding: 10px 12px; margin-bottom: 8px; }
+    .band-head { display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-3); font-family: var(--sans); margin-bottom: 4px; }
+    .study-wrap { max-width: 1080px; margin: 24px auto 60px; padding: 0 20px; display: grid; grid-template-columns: 1.2fr 0.9fr; gap: 18px; }
+    .panel { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 18px 20px; }
+    .toast {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+      background: var(--ink); color: var(--surface); padding: 9px 16px; border-radius: 6px;
+      font-size: 12.5px; font-weight: 600; z-index: 95; display: none;
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <strong>Ecclesia Hybrid (Default)</strong>
+      <span>Editorial Pin-to-Margin + Word Wise + LingQ 1-5 + Stacked Dicts + Portable Bookmarks</span>
+    </div>
+    <nav class="nav">
+      <button type="button" class="active" data-view="reader">Reader &amp; Popup</button>
+      <button type="button" data-view="saved">Saved Bookmarks (<span id="bmCount">2</span>)</button>
+      <button type="button" data-view="study">Hybrid Study &amp; Sprint</button>
+    </nav>
+    <div style="display:flex;gap:6px;">
+      <button type="button" class="btn" id="pinBtn">Pin to Margin</button>
+      <button type="button" class="btn" id="themeBtn">Dark</button>
+      <a class="btn" href="index.html">All 4 Prototypes</a>
+    </div>
+  </header>
+
+  <div class="settings-strip">
+    <label>Word Wise:
+      <input type="range" id="wwSlider" min="0" max="3" value="2" style="width:90px;" />
+      <span id="wwLbl">Rare C2</span>
+    </label>
+    <label>Font:
+      <select id="fontSel">
+        <option value='Georgia, "Iowan Old Style", serif'>Editorial Serif (Georgia)</option>
+        <option value='"Segoe UI Variable Text", "Segoe UI", sans-serif'>Humanist Sans (Segoe UI)</option>
+        <option value='"Palatino Linotype", Palatino, serif'>Scholarly Palatino</option>
+        <option value='"Cascadia Mono", Consolas, monospace'>Monospace</option>
+      </select>
+    </label>
+    <label>Size: <input type="range" id="sizeSlider" min="11" max="20" value="14" style="width:80px;" /> <span id="sizeLbl">14px</span></label>
+    <label>Line spacing:
+      <select id="lhSel">
+        <option value="1.25">1.25x</option>
+        <option value="1.4">1.40x</option>
+        <option value="1.55" selected>1.55x</option>
+        <option value="1.7">1.70x</option>
+        <option value="1.9">1.90x</option>
+      </select>
+    </label>
+    <span style="margin-left:auto;color:var(--ink-3);font-family:var(--mono);font-size:11px;">Download dir: %APPDATA%\EcclesiaPDF\dictionaries</span>
+  </div>
+
+  <main class="view active" id="view-reader">
+    <div class="reader-grid" id="readerGrid">
+      <section class="reader-col">
+        <article class="pdf-card">
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--ink-3);margin-bottom:16px;">
+            <span id="docTitle"></span><span>Page 114</span>
+          </div>
+          <div id="pdfBody"></div>
+        </article>
+      </section>
+      <aside class="rail" id="rail"></aside>
+    </div>
+    <div class="popover" id="popover"></div>
+  </main>
+
+  <main class="view" id="view-saved">
+    <div style="max-width:860px;margin:24px auto;padding:0 20px;">
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+          <div>
+            <strong style="font-size:17px;">Portable Saved Word Bookmarks</strong>
+            <div style="font-size:12px;color:var(--ink-3);">Stored in <code>dictionary_bookmarks.json</code> for easy backup and cross-system transfer.</div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn btn-primary" id="exportBtn">Export JSON Backup</button>
+            <label class="btn" style="cursor:pointer;">Import &amp; Merge JSON<input type="file" id="importInput" accept=".json" style="display:none;" /></label>
+          </div>
+        </div>
+        <div id="savedList"></div>
+      </div>
+    </div>
+  </main>
+
+  <main class="view" id="view-study">
+    <div class="study-wrap">
+      <div class="panel" id="studyCardPane"></div>
+      <div class="panel" id="studyGraphPane"></div>
+    </div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="shared-data.js"></script>
+  <script>
+    (function () {
+      const LEX = window.ECCLESIA_LEXICON;
+      const state = {
+        word: "epistemology",
+        pinned: false,
+        ww: 2,
+        bookmarks: {
+          epistemology: { word: "epistemology", savedAt: "2026-12-12", familiarity: 3 },
+          hermeneutics: { word: "hermeneutics", savedAt: "2026-12-12", familiarity: 2 }
+        },
+        familiarity: { epistemology: 3, hermeneutics: 2, perspicacious: 4, laconic: 5, verisimilitude: 1, apocryphal: 1, exegesis: 2, heuristic: 4, dialectic: 2, ubiquitous: 5, serendipity: 4, teleology: 1 },
+        revealed: false,
+        studyIdx: 0
+      };
+      const $ = id => document.getElementById(id);
+      const toast = msg => {
+        const el = $("toast"); el.textContent = msg; el.classList.add("show");
+        clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove("show"), 2200);
+      };
+      const bmSvg = filled => filled
+        ? '<svg width="14" height="14" viewBox="6 10 244 244" fill="currentColor"><path d="M184 32H72a16 16 0 0 0-16 16v176a8 8 0 0 0 12.24 6.78L128 193.43l59.77 37.35A8 8 0 0 0 200 224V48a16 16 0 0 0-16-16Z"/></svg>'
+        : '<svg width="14" height="14" viewBox="6 10 244 244" fill="currentColor"><path d="M184 32H72a16 16 0 0 0-16 16v176a8 8 0 0 0 12.24 6.78L128 193.43l59.77 37.35A8 8 0 0 0 200 224V48a16 16 0 0 0-16-16m0 177.57l-51.77-32.35a8 8 0 0 0-8.48 0L72 209.57V48h112Z"/></svg>';
+
+      function renderPdf() {
+        $("docTitle").textContent = LEX.samplePassage.docTitle;
+        $("wwLbl").textContent = ["Off", "Hardest", "Rare C2", "All C1+"][state.ww];
+        $("pdfBody").innerHTML = LEX.samplePassage.paragraphs.map(p => "<p>" + p.replace(/\{(\w+)\}/g, (_, w) => {
+          const e = LEX.words[w];
+          const show = state.ww === 3 || (state.ww === 2 && e.cefr === "C2") || (state.ww === 1 && e.freqRank >= 16000);
+          const fam = state.familiarity[w] || 1;
+          return `<span class="ww-wrap ${show ? "show-ruby" : ""}"><span class="ww-ruby">${e.shortGloss}</span><button type="button" class="tok f${fam}" data-word="${w}">${w}</button></span>`;
+        }) + "</p>").join("");
+      }
+
+      function buildDictHtml() {
+        const e = LEX.words[state.word] || LEX.words.epistemology;
+        const isSaved = Boolean(state.bookmarks[e.word]);
+        const fam = state.familiarity[e.word] || 1;
+        return `
+          <div class="dict-inner">
+            <div class="dict-head">
+              <div>
+                <h2 class="dict-word">${e.word}</h2>
+                <div style="font-family:var(--mono);font-size:11.5px;color:var(--ink-3);margin-top:2px;">US ${e.ipaUs} &middot; UK ${e.ipaUk} &middot; ${e.lookupUs} &mu;s EDP</div>
+              </div>
+              <div style="display:flex;gap:5px;flex-shrink:0;">
+                <button type="button" class="btn ${isSaved ? "saved" : ""}" data-action="bookmark">${bmSvg(isSaved)} ${isSaved ? "Saved" : "Bookmark"}</button>
+                <button type="button" class="btn" data-action="pin">${state.pinned ? "Unpin" : "Pin"}</button>
+                <button type="button" class="btn" data-action="close">&times;</button>
+              </div>
+            </div>
+            <div class="fam-bar">
+              ${[[1,"1 New"],[2,"2 Seen"],[3,"3 Learning"],[4,"4 Familiar"],[5,"5 Known"]].map(([n,l]) =>
+                `<button type="button" class="fam-btn ${fam===n?"active":""}" data-fam="${n}">${l}</button>`
+              ).join("")}
+            </div>
+            <div class="rel-box">
+              <div class="rel-row"><span class="rel-lbl">Synonyms</span>${e.synonyms.slice(0,5).map(s=>`<button type="button" class="pill syn" data-word="${s.toLowerCase()}">${s}</button>`).join("")}</div>
+              <div class="rel-row"><span class="rel-lbl">Antonyms</span>${e.antonyms.slice(0,4).map(s=>`<button type="button" class="pill ant" data-word="${s.toLowerCase()}">${s}</button>`).join("")}</div>
+              <div class="rel-row"><span class="rel-lbl">Related</span>${(e.relatedWords||[]).slice(0,4).map(s=>`<button type="button" class="pill rel" data-word="${s.toLowerCase()}">${s}</button>`).join("")}</div>
+            </div>
+            ${e.senses.map(s => `
+              <div class="band">
+                <div class="band-head"><strong>${s.source}</strong><span>${s.pos}</span></div>
+                <div>${s.def}</div>
+                <div style="font-style:italic;color:var(--ink-2);margin-top:4px;">"${s.example}"</div>
+              </div>
+            `).join("")}
+            ${(e.confusables||[]).map(c=>`<div class="band" style="border-left-color:var(--gold);background:var(--gold-soft);"><strong>Don't confuse with ${c.word}:</strong> ${c.diff}</div>`).join("")}
+          </div>`;
+      }
+
+      function renderDict(rect) {
+        const html = buildDictHtml();
+        const pop = $("popover"), rail = $("rail");
+        if (state.pinned) {
+          pop.classList.remove("open"); rail.innerHTML = html;
+        } else {
+          rail.innerHTML = ""; pop.innerHTML = html; pop.classList.add("open");
+          if (rect) {
+            pop.style.left = Math.min(window.innerWidth - 476, Math.max(16, rect.right + 12)) + "px";
+            pop.style.top = Math.max(100, Math.min(window.innerHeight - 660, rect.top - 16)) + "px";
+          }
+        }
+        $("bmCount").textContent = String(Object.keys(state.bookmarks).length);
+        renderSaved();
+        renderStudy();
+      }
+
+      function renderSaved() {
+        const list = Object.values(state.bookmarks);
+        $("savedList").innerHTML = list.length ? list.map(b => {
+          const e = LEX.words[b.word] || {};
+          return `<div class="band" style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+            <div><strong>${b.word}</strong> <span style="font-size:12px;color:var(--ink-3);">Mastery ${state.familiarity[b.word]||1}/5</span><div style="font-size:13px;color:var(--ink-2);">${e.senses?e.senses[0].def:""}</div></div>
+            <button type="button" class="btn" data-open-word="${b.word}">Open</button>
+          </div>`;
+        }).join("") : "<p style='color:var(--ink-3)'>No bookmarked words yet.</p>";
+      }
+
+      function renderStudy() {
+        const keys = Object.keys(state.bookmarks);
+        const w = keys.length ? keys[state.studyIdx % keys.length] : "epistemology";
+        const e = LEX.words[w] || LEX.words.epistemology;
+        $("studyCardPane").innerHTML = `
+          <div style="font-size:12px;color:var(--ink-3);margin-bottom:10px;">Hybrid FSRS Recall &middot; From Saved Bookmarks (${keys.length})</div>
+          <div style="font-family:var(--dict-font);font-size:calc(var(--dict-size)*1.25);line-height:var(--dict-lh);margin-bottom:14px;">
+            ${state.revealed ? `<strong>${e.word}</strong>: ${e.senses[0].def}` : `Recall meaning of <strong>${e.word}</strong> (${e.ipaUs})`}
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn btn-primary" id="revBtn">${state.revealed ? "Next Word" : "Reveal Answer"}</button>
+            <button type="button" class="btn" data-speak="${e.word}">Pronounce</button>
+          </div>`;
+        $("studyGraphPane").innerHTML = `<strong>Semantic Constellation</strong>` + window.ecclesiaBuildSemanticSvg(e);
+      }
+
+      $("wwSlider").addEventListener("input", ev => { state.ww = Number(ev.target.value); renderPdf(); });
+      $("fontSel").addEventListener("change", ev => document.documentElement.style.setProperty("--dict-font", ev.target.value));
+      $("sizeSlider").addEventListener("input", ev => {
+        document.documentElement.style.setProperty("--dict-size", ev.target.value + "px");
+        $("sizeLbl").textContent = ev.target.value + "px";
+      });
+      $("lhSel").addEventListener("change", ev => document.documentElement.style.setProperty("--dict-lh", ev.target.value));
+
+      $("exportBtn").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify({ app: "EcclesiaPDF", version: 1, bookmarks: Object.values(state.bookmarks), familiarity: state.familiarity }, null, 2)], { type: "application/json" });
+        const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "dictionary_bookmarks.json"; a.click();
+        toast("Exported portable dictionary_bookmarks.json backup.");
+      });
+      $("importInput").addEventListener("change", ev => {
+        const f = ev.target.files && ev.target.files[0]; if (!f) return;
+        f.text().then(raw => {
+          const parsed = JSON.parse(raw);
+          (parsed.bookmarks || []).forEach(b => { if (b.word) state.bookmarks[b.word] = b; });
+          renderDict(); toast("Imported & merged saved words.");
+        });
+      });
+
+      document.addEventListener("click", ev => {
+        const t = ev.target.closest("[data-view],[data-word],[data-action],[data-fam],[data-open-word],[data-speak],#pinBtn,#themeBtn,#revBtn");
+        if (!t) return;
+        if (t.dataset.view) {
+          document.querySelectorAll(".nav button").forEach(b => b.classList.toggle("active", b.dataset.view === t.dataset.view));
+          document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + t.dataset.view));
+          return;
+        }
+        if (t.dataset.word && LEX.words[t.dataset.word]) { state.word = t.dataset.word; renderDict(t.getBoundingClientRect()); return; }
+        if (t.dataset.openWord) {
+          state.word = t.dataset.openWord;
+          document.querySelector('[data-view="reader"]').click();
+          renderDict();
+          return;
+        }
+        if (t.dataset.action === "bookmark") {
+          if (state.bookmarks[state.word]) { delete state.bookmarks[state.word]; toast("Removed bookmark."); }
+          else { state.bookmarks[state.word] = { word: state.word, savedAt: "2026-12-12", familiarity: state.familiarity[state.word] || 1 }; toast("Bookmarked \"" + state.word + "\"!"); }
+          renderDict(); return;
+        }
+        if (t.dataset.action === "pin" || t.id === "pinBtn") {
+          state.pinned = !state.pinned;
+          $("readerGrid").classList.toggle("pinned", state.pinned);
+          $("pinBtn").textContent = state.pinned ? "Unpin Margin" : "Pin to Margin";
+          renderDict(); return;
+        }
+        if (t.dataset.action === "close") { $("popover").classList.remove("open"); return; }
+        if (t.dataset.fam) { state.familiarity[state.word] = Number(t.dataset.fam); renderPdf(); renderDict(); return; }
+        if (t.dataset.speak) { window.ecclesiaSpeak(t.dataset.speak, "US", 0.95); return; }
+        if (t.id === "themeBtn") {
+          const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+          document.documentElement.setAttribute("data-theme", next);
+          $("themeBtn").textContent = next === "dark" ? "Light" : "Dark";
+          return;
+        }
+        if (t.id === "revBtn") {
+          if (state.revealed) { state.studyIdx += 1; state.revealed = false; } else { state.revealed = true; }
+          renderStudy();
+        }
+      });
+
+      renderPdf();
+      setTimeout(() => {
+        const tok = document.querySelector(".tok");
+        if (tok) renderDict(tok.getBoundingClientRect());
+      }, 60);
+    })();
+  </script>
+</body>
+</html>

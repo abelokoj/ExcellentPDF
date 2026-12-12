@@ -1,0 +1,842 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Prototype 3 - Lexicon Workbench | EcclesiaPDF Dictionary & Study</title>
+  <style>
+    :root {
+      --bg: #EDF1F0;
+      --surface: #FFFFFF;
+      --surface-alt: #F5F8F7;
+      --ink: #131E1C;
+      --ink-2: #445552;
+      --ink-3: #6C7F7B;
+      --border: #D5DFDD;
+      --border-strong: #B6C7C3;
+      --teal: #0F6B5B;
+      --teal-soft: #E3F3F0;
+      --teal-ink: #0A4A3F;
+      --ochre: #B45309;
+      --ochre-soft: #FEF3C7;
+      --sky: #0369A1;
+      --sky-soft: #E0F2FE;
+      --mint: #15803D;
+      --mint-soft: #DCFCE7;
+      --shadow: 0 20px 52px rgba(13, 30, 27, 0.16);
+      --sans: "Segoe UI Variable Text", "Segoe UI", -apple-system, sans-serif;
+      --serif: Georgia, "Times New Roman", serif;
+      --mono: "Cascadia Mono", Consolas, monospace;
+    }
+    [data-theme="dark"] {
+      --bg: #0E1314;
+      --surface: #151C1E;
+      --surface-alt: #1C2528;
+      --ink: #E8F0EE;
+      --ink-2: #9EB3AF;
+      --ink-3: #6F8580;
+      --border: #263337;
+      --border-strong: #374A50;
+      --teal: #2DD4BF;
+      --teal-soft: #132E2C;
+      --teal-ink: #CCFBF1;
+      --ochre: #F59E0B;
+      --ochre-soft: #2E2311;
+      --sky: #38BDF8;
+      --sky-soft: #12283A;
+      --mint: #4ADE80;
+      --mint-soft: #132B1E;
+      --shadow: 0 24px 60px rgba(0, 0, 0, 0.62);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 18px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-mark {
+      padding: 4px 8px;
+      border-radius: 5px;
+      background: var(--teal);
+      color: #fff;
+      font-weight: 800;
+      font-size: 12px;
+      font-family: var(--mono);
+    }
+    [data-theme="dark"] .brand-mark { color: #091514; }
+    .brand-title { font-weight: 700; font-size: 15px; }
+    .brand-sub { font-size: 11.5px; color: var(--ink-3); }
+
+    .view-tabs { display: flex; gap: 4px; }
+    .vtab {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--ink-2);
+      padding: 6px 13px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .vtab.active {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #FFFFFF;
+    }
+    [data-theme="dark"] .vtab.active { color: #081514; }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 6px 11px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .btn:hover { border-color: var(--teal); color: var(--teal); }
+    .btn-teal { background: var(--teal); border-color: var(--teal); color: #fff; }
+    [data-theme="dark"] .btn-teal { color: #081514; }
+
+    .workspace { display: none; min-height: calc(100vh - 49px); }
+    .workspace.active { display: block; }
+
+    /* VIEW 1: READER + LINGQ COLORIZER + STACKED MULTI-DICT POPOVER */
+    .legend-bar {
+      max-width: 820px;
+      margin: 22px auto 14px;
+      padding: 10px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+    }
+    .legend-pills { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .st-pill {
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-weight: 600;
+      font-size: 11.5px;
+    }
+    .st-1 { background: var(--sky-soft); color: var(--sky); }
+    .st-2, .st-3 { background: var(--ochre-soft); color: var(--ochre); }
+    .st-4 { background: var(--mint-soft); color: var(--mint); }
+    .st-5 { background: var(--surface-alt); color: var(--ink-3); border: 1px solid var(--border); }
+
+    .pdf-card {
+      max-width: 820px;
+      margin: 0 auto 70px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 40px 50px;
+    }
+    .pdf-card p {
+      font-family: var(--serif);
+      font-size: 17.5px;
+      line-height: 1.9;
+      margin: 0 0 18px;
+    }
+
+    /* LingQ-style live familiarity color-coded tokens */
+    .lingq-word {
+      border: 0;
+      font: inherit;
+      padding: 1px 4px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: filter 120ms ease;
+    }
+    .lingq-word:hover { filter: brightness(0.95); outline: 1.5px solid var(--teal); }
+    .lingq-word.fam-1 { background: var(--sky-soft); color: var(--sky); }
+    .lingq-word.fam-2, .lingq-word.fam-3 { background: var(--ochre-soft); color: var(--ochre); }
+    .lingq-word.fam-4 { background: var(--mint-soft); color: var(--mint); }
+    .lingq-word.fam-5 { background: transparent; color: inherit; border-bottom: 1px dashed var(--border-strong); }
+
+    /* STACKED GOLDENDICT-STYLE POPOVER */
+    .stack-pop {
+      position: fixed;
+      width: 470px;
+      max-height: 82vh;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+      display: none;
+      flex-direction: column;
+      z-index: 65;
+      overflow: hidden;
+    }
+    .stack-pop.open { display: flex; }
+
+    .pop-head {
+      padding: 14px 16px 12px;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+    }
+    .pop-title-row {
+      display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
+    }
+    .pop-word { font-size: 24px; font-weight: 800; margin: 0; letter-spacing: -0.02em; }
+    .pop-ipa { font-family: var(--mono); font-size: 12px; color: var(--ink-2); }
+
+    /* Familiarity 1..5 selector bar */
+    .fam-bar {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      margin-top: 10px;
+    }
+    .fam-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-2);
+      padding: 5px 4px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .fam-btn.active.f1 { background: var(--sky-soft); border-color: var(--sky); color: var(--sky); }
+    .fam-btn.active.f2, .fam-btn.active.f3 { background: var(--ochre-soft); border-color: var(--ochre); color: var(--ochre); }
+    .fam-btn.active.f4 { background: var(--mint-soft); border-color: var(--mint); color: var(--mint); }
+    .fam-btn.active.f5 { background: var(--teal); border-color: var(--teal); color: #fff; }
+
+    .jump-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 7px 14px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .jump-chip {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--ink-2);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .jump-chip:hover { border-color: var(--teal); color: var(--teal); }
+
+    .pop-scroll {
+      overflow-y: auto;
+      padding: 12px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .dict-band {
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--teal);
+      border-radius: 6px;
+      padding: 10px 12px;
+      background: var(--surface);
+    }
+    .dict-band.hist { border-left-color: var(--ochre); }
+    .dict-band.bi { border-left-color: var(--sky); }
+    .band-head {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 11.5px; font-weight: 700; color: var(--ink-3); margin-bottom: 5px;
+    }
+    .band-body { font-size: 13.5px; line-height: 1.54; margin: 0; }
+    .band-quote {
+      font-family: var(--serif); font-style: italic; font-size: 12.5px;
+      color: var(--ink-2); margin: 6px 0 0;
+    }
+    .chain-word {
+      border: 0; background: var(--teal-soft); color: var(--teal-ink);
+      font: inherit; font-weight: 600; padding: 0 3px; border-radius: 3px; cursor: pointer;
+    }
+    .rel-ribbon {
+      padding: 8px 14px;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 11.5px;
+    }
+    .rel-ribbon-row { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .rel-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 0;
+      cursor: pointer;
+    }
+    .rel-tag.syn { background: var(--teal-soft); color: var(--teal-ink); }
+    .rel-tag.ant { background: #FEE2E2; color: #991B1B; }
+    [data-theme="dark"] .rel-tag.ant { background: #3B181A; color: #FECACA; }
+    .rel-tag.rel { background: var(--sky-soft); color: var(--sky); }
+    .rel-tag.colloc { background: var(--ochre-soft); color: var(--ochre); font-style: italic; }
+
+    /* VIEW 2: 3-PANE LEXICON WORKBENCH */
+    .wb-grid {
+      display: grid;
+      grid-template-columns: 270px minmax(460px, 1fr) 340px;
+      height: calc(100vh - 49px);
+    }
+    .wb-pane {
+      overflow-y: auto;
+      padding: 16px;
+    }
+    .wb-left {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+    }
+    .wb-center {
+      background: var(--bg);
+      padding: 20px 24px;
+    }
+    .wb-right {
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+    }
+
+    .wb-search {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      background: var(--surface-alt);
+      color: var(--ink);
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+    .word-row {
+      width: 100%;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink);
+      padding: 7px 9px;
+      border-radius: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      font-size: 13px;
+      margin-bottom: 2px;
+    }
+    .word-row:hover { background: var(--surface-alt); }
+    .word-row.active { background: var(--teal-soft); border-color: var(--teal); color: var(--teal-ink); font-weight: 700; }
+
+    .pack-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+    }
+    .pack-toggle label { display: flex; align-items: center; gap: 7px; cursor: pointer; }
+
+    .dossier-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px 20px;
+      margin-bottom: 14px;
+    }
+    .rate-strip {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 12px;
+    }
+    .rate-sm {
+      border: 1px solid var(--border); background: var(--surface-alt); color: var(--ink);
+      padding: 7px 4px; border-radius: 6px; cursor: pointer; font-size: 11.5px; font-weight: 700;
+    }
+    .rate-sm:hover { border-color: var(--teal); color: var(--teal); }
+    .rate-sm span { display: block; font-family: var(--mono); font-size: 10.5px; color: var(--ink-3); font-weight: 500; }
+
+    .toast {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+      background: var(--ink); color: var(--surface);
+      padding: 9px 16px; border-radius: 6px; font-size: 12.5px; font-weight: 600;
+      z-index: 95; display: none;
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="brand">
+      <span class="brand-mark">EDP</span>
+      <div>
+        <div class="brand-title">Lexicon Workbench</div>
+        <div class="brand-sub">Prototype 3: Simultaneous Multi-Dict Stack, LingQ Familiarity &amp; 3-Pane Command Center</div>
+      </div>
+    </div>
+
+    <div class="view-tabs">
+      <button type="button" class="vtab active" data-view="reader">PDF Familiarity &amp; Stacked Popup</button>
+      <button type="button" class="vtab" data-view="study">3-Pane Lexicon &amp; FSRS Workbench</button>
+    </div>
+
+    <div style="display:flex;gap:8px;">
+      <button type="button" class="btn" id="themeBtn">Slate Dark</button>
+      <a class="btn" href="index.html">All 3 Prototypes</a>
+    </div>
+  </header>
+
+  <!-- VIEW 1: PDF WITH LINGQ COLOR CODING + GOLDENDICT STACKED POPUP -->
+  <main class="workspace active" id="view-reader">
+    <div class="legend-bar">
+      <strong>LingQ Word Mastery Highlighting (click any word to inspect &amp; update its level):</strong>
+      <div class="legend-pills">
+        <span class="st-pill st-1">1 New</span>
+        <span class="st-pill st-2">2-3 Learning</span>
+        <span class="st-pill st-4">4 Familiar</span>
+        <span class="st-pill st-5">5 Known</span>
+      </div>
+    </div>
+
+    <article class="pdf-card">
+      <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--ink-3);margin-bottom:14px;">
+        <span id="p3DocTitle"></span>
+        <span>Page 114 &middot; Corpus Tracking On</span>
+      </div>
+      <div id="p3PdfBody"></div>
+    </article>
+
+    <div class="stack-pop" id="stackPop" role="dialog" aria-label="Multi-dictionary stacked popup"></div>
+  </main>
+
+  <!-- VIEW 2: 3-PANE LEXICON WORKBENCH -->
+  <main class="workspace" id="view-study">
+    <div class="wb-grid">
+      <aside class="wb-pane wb-left">
+        <input type="search" class="wb-search" id="wbSearch" placeholder="Filter headwords or stems..." />
+        <div style="font-size:11.5px;font-weight:700;color:var(--ink-3);margin-bottom:6px;">INDEXED HEADWORDS</div>
+        <div id="wbWordList" style="margin-bottom:18px;"></div>
+
+        <div style="font-size:11.5px;font-weight:700;color:var(--ink-3);margin-bottom:6px;">ACTIVE OFFLINE EDP PACKS</div>
+        <div id="wbPackList"></div>
+      </aside>
+
+      <section class="wb-pane wb-center" id="wbDossier"></section>
+
+      <aside class="wb-pane wb-right" id="wbQueue"></aside>
+    </div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="shared-data.js"></script>
+  <script>
+    (function () {
+      const LEX = window.ECCLESIA_LEXICON;
+      const state = {
+        word: "perspicacious",
+        search: "",
+        enabledSources: {
+          "Wiktionary Full": true,
+          "OEWN 2025": true,
+          "Century 1889": true,
+          "Webster 1913": true
+        },
+        familiarity: {
+          epistemology: 3,
+          verisimilitude: 1,
+          apocryphal: 1,
+          hermeneutics: 2,
+          exegesis: 2,
+          perspicacious: 4,
+          heuristic: 4,
+          dialectic: 2,
+          ubiquitous: 5,
+          serendipity: 4,
+          laconic: 5,
+          teleology: 1
+        },
+        deck: LEX.initialStudyDeck.map(c => Object.assign({}, c)),
+        qIdx: 0,
+        revealed: false
+      };
+
+      const $ = id => document.getElementById(id);
+      const toast = msg => {
+        const el = $("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => el.classList.remove("show"), 2200);
+      };
+
+      function renderPdf() {
+        $("p3DocTitle").textContent = LEX.samplePassage.docTitle;
+        $("p3PdfBody").innerHTML = LEX.samplePassage.paragraphs.map(p => {
+          const html = p.replace(/\{(\w+)\}/g, (_, w) => {
+            const fam = state.familiarity[w] || 1;
+            return `<button type="button" class="lingq-word fam-${fam}" data-word="${w}" title="Familiarity ${fam}/5">${w}</button>`;
+          });
+          return `<p>${html}</p>`;
+        }).join("");
+      }
+
+      function renderStackedBands(e) {
+        const activeSenses = e.senses.filter(s => state.enabledSources[s.source] !== false);
+        const senseHtml = activeSenses.map(s => {
+          const hist = s.source.includes("1889") || s.source.includes("1913");
+          return `
+            <div class="dict-band ${hist ? "hist" : ""}" data-band="${s.source}">
+              <div class="band-head"><span>${s.source}</span><span>${s.pos}</span></div>
+              <p class="band-body">${window.ecclesiaLinkifyText(s.def, e.word)}</p>
+              <p class="band-quote">"${window.ecclesiaLinkifyText(s.example, e.word)}"</p>
+            </div>`;
+        }).join("");
+
+        return senseHtml + `
+          <div class="dict-band" data-band="Moby">
+            <div class="band-head"><span>Synonyms, Antonyms &amp; Related (Moby + WordNet)</span><span>${e.synonyms.length} syn / ${e.antonyms.length} ant</span></div>
+            <div class="rel-ribbon-row" style="margin-bottom:5px;">
+              <strong style="font-size:11.5px;min-width:64px;">Synonyms:</strong>
+              ${e.synonyms.map(s => `<button type="button" class="rel-tag syn" data-chain="${s.toLowerCase()}">${s}</button>`).join("")}
+            </div>
+            <div class="rel-ribbon-row" style="margin-bottom:5px;">
+              <strong style="font-size:11.5px;min-width:64px;">Antonyms:</strong>
+              ${e.antonyms.map(s => `<button type="button" class="rel-tag ant" data-chain="${s.toLowerCase()}">${s}</button>`).join("")}
+            </div>
+            <div class="rel-ribbon-row" style="margin-bottom:5px;">
+              <strong style="font-size:11.5px;min-width:64px;">Related:</strong>
+              ${(e.relatedWords || []).map(s => `<button type="button" class="rel-tag rel" data-chain="${s.toLowerCase()}">${s}</button>`).join("")}
+            </div>
+            <div style="font-size:12px;color:var(--ink-2);margin-top:4px;">
+              <strong>Broader:</strong> ${(e.hypernyms || []).join(", ")} &nbsp;&middot;&nbsp; <strong>Narrower:</strong> ${(e.hyponyms || []).join(", ")}
+            </div>
+          </div>
+          <div class="dict-band hist" data-band="Usage">
+            <div class="band-head"><span>Collocations, Word Family &amp; Confusables</span><span>Scholarly Usage</span></div>
+            <div class="rel-ribbon-row" style="margin-bottom:5px;">
+              <strong style="font-size:11.5px;min-width:74px;">Collocations:</strong>
+              ${(e.collocations || []).map(c => `<span class="rel-tag colloc">"${c}"</span>`).join("")}
+            </div>
+            <div style="font-size:12px;color:var(--ink-2);margin-bottom:4px;"><strong>Word family:</strong> ${(e.wordFamily || e.forms).join(" &middot; ")}</div>
+            ${(e.confusables || []).map(cf => `<div style="font-size:12px;"><strong>Don't confuse with ${cf.word}:</strong> ${cf.diff}</div>`).join("")}
+          </div>
+          <div class="dict-band bi" data-band="Bilingual">
+            <div class="band-head"><span>FreeDict Bilingual Pairs</span><span>DE / ES / FR / AR</span></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:12.5px;">
+              <div><strong>DE:</strong> ${e.bilingual.de}</div>
+              <div><strong>ES:</strong> ${e.bilingual.es}</div>
+              <div><strong>FR:</strong> ${e.bilingual.fr}</div>
+              <div><strong>AR:</strong> ${e.bilingual.ar}</div>
+            </div>
+          </div>`;
+      }
+
+      function renderPopup(rect) {
+        const e = LEX.words[state.word] || LEX.words.perspicacious;
+        const fam = state.familiarity[e.word] || 1;
+        const pop = $("stackPop");
+        pop.innerHTML = `
+          <div class="pop-head">
+            <div class="pop-title-row">
+              <div>
+                <h2 class="pop-word">${e.word}</h2>
+                <div class="pop-ipa">${e.ipaUs} &middot; ${e.syllables} &middot; ${e.lookupUs} &mu;s EDP</div>
+              </div>
+              <div style="display:flex;gap:5px;">
+                <button type="button" class="btn" data-speak="${e.word}" data-accent="US">&#9654; US</button>
+                <button type="button" class="btn" data-speak="${e.word}" data-accent="UK">&#9654; UK</button>
+                <button type="button" class="btn" data-action="close">&times;</button>
+              </div>
+            </div>
+            <div class="fam-bar" aria-label="Word familiarity level">
+              ${[
+                [1, "1 New"],
+                [2, "2 Seen"],
+                [3, "3 Learning"],
+                [4, "4 Familiar"],
+                [5, "5 Known"]
+              ].map(([n, lbl]) => `<button type="button" class="fam-btn f${n} ${fam === n ? "active" : ""}" data-set-fam="${n}">${lbl}</button>`).join("")}
+            </div>
+          </div>
+          <div class="jump-strip">
+            <button type="button" class="jump-chip" data-jump="Wiktionary Full">Wiktionary</button>
+            <button type="button" class="jump-chip" data-jump="OEWN 2025">OEWN</button>
+            <button type="button" class="jump-chip" data-jump="Century 1889">Century 1889</button>
+            <button type="button" class="jump-chip" data-jump="Moby">Syn / Ant / Related</button>
+            <button type="button" class="jump-chip" data-jump="Usage">Collocations &amp; Confusables</button>
+            <button type="button" class="jump-chip" data-jump="Bilingual">Bilingual</button>
+          </div>
+          <div class="rel-ribbon">
+            <div class="rel-ribbon-row">
+              <strong style="min-width:54px;color:var(--ink-3);">SYN</strong>
+              ${e.synonyms.slice(0, 4).map(s => `<button type="button" class="rel-tag syn" data-chain="${s.toLowerCase()}">${s}</button>`).join("")}
+            </div>
+            <div class="rel-ribbon-row">
+              <strong style="min-width:54px;color:var(--ink-3);">ANT</strong>
+              ${e.antonyms.slice(0, 3).map(s => `<button type="button" class="rel-tag ant" data-chain="${s.toLowerCase()}">${s}</button>`).join("")}
+              <strong style="margin-left:6px;color:var(--ink-3);">REL</strong>
+              ${(e.relatedWords || []).slice(0, 3).map(s => `<button type="button" class="rel-tag rel" data-chain="${s.toLowerCase()}">${s}</button>`).join("")}
+            </div>
+          </div>
+          <div class="pop-scroll" id="popScroll">
+            ${renderStackedBands(e)}
+            <div style="display:flex;justify-content:space-between;align-items:center;padding-top:6px;">
+              <button type="button" class="btn" data-view="study">Open Full Dossier &rarr;</button>
+              <button type="button" class="btn btn-teal" data-action="mine">+ Queue FSRS Card</button>
+            </div>
+          </div>
+        `;
+        pop.classList.add("open");
+        if (rect) {
+          const left = Math.min(window.innerWidth - 488, Math.max(14, rect.right + 12));
+          const top = Math.min(window.innerHeight - 480, Math.max(62, rect.top - 30));
+          pop.style.left = left + "px";
+          pop.style.top = top + "px";
+        }
+      }
+
+      function renderWorkbench() {
+        const q = state.search.trim().toLowerCase();
+        const words = Object.values(LEX.words).filter(e =>
+          !q || e.word.includes(q) || e.forms.some(f => f.includes(q)) || e.shortGloss.includes(q)
+        );
+        $("wbWordList").innerHTML = words.map(e => {
+          const f = state.familiarity[e.word] || 1;
+          return `<button type="button" class="word-row ${e.word === state.word ? "active" : ""}" data-wb-word="${e.word}">
+            <span>${e.word}</span>
+            <span class="st-pill st-${f}">${f}/5</span>
+          </button>`;
+        }).join("");
+
+        $("wbPackList").innerHTML = Object.keys(state.enabledSources).map(src => `
+          <div class="pack-toggle">
+            <label>
+              <input type="checkbox" data-toggle-src="${src}" ${state.enabledSources[src] ? "checked" : ""} />
+              <span>${src}</span>
+            </label>
+          </div>
+        `).join("") + `
+          <div style="margin-top:10px;font-size:11.5px;color:var(--ink-3);">
+            All 12 local EDP packs verified offline &middot; seekable Zstd frames + Brotli-11 wire archive.
+          </div>`;
+
+        const e = LEX.words[state.word] || LEX.words.perspicacious;
+        const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+        $("wbDossier").innerHTML = `
+          <div class="dossier-card">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px;">
+              <div>
+                <h1 style="margin:0;font-size:30px;letter-spacing:-0.025em;">${e.word}</h1>
+                <div style="font-family:var(--mono);font-size:12.5px;color:var(--ink-2);margin-top:3px;">
+                  US ${e.ipaUs} &middot; UK ${e.ipaUk} &middot; ${e.syllables} &middot; Rank #${e.freqRank.toLocaleString()}
+                </div>
+              </div>
+              <div style="display:flex;gap:6px;flex-shrink:0;align-items:center;">
+                <button type="button" class="btn" data-speak="${e.word}" data-accent="US">&#9654; Pronounce</button>
+                <button type="button" class="btn btn-teal" data-action="mine">+ Mine Card</button>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              ${renderStackedBands(e)}
+            </div>
+          </div>
+
+          <div class="dossier-card">
+            <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+              <strong>Semantic Network (WordNet + Moby)</strong>
+              <span style="font-size:12px;color:var(--ink-3);">Click linked nodes to pivot</span>
+            </div>
+            ${window.ecclesiaBuildSemanticSvg(e, isDark ? {
+              centerFill: "#2DD4BF", centerText: "#081514",
+              synFill: "#132E2C", synStroke: "#2DD4BF", synText: "#CCFBF1",
+              antFill: "#3B1A1A", antStroke: "#F87171", antText: "#FECACA",
+              hypFill: "#12283A", hypStroke: "#38BDF8", hypText: "#E0F2FE",
+              edge: "#374A50"
+            } : {
+              centerFill: "#0F6B5B", centerText: "#FFFFFF",
+              synFill: "#E3F3F0", synStroke: "#0F6B5B", synText: "#0A4A3F",
+              hypFill: "#E0F2FE", hypStroke: "#0369A1", hypText: "#0C4A6E"
+            })}
+            <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);font-size:12.5px;">
+              <strong>Historical Etymology:</strong>
+              ${e.etymology.map(st => `<span><strong>${st.era}</strong> <em>${st.form}</em> (${st.meaning})</span>`).join(" &rarr; ")}
+            </div>
+          </div>
+        `;
+
+        // Right pane: persistent FSRS Active Recall Queue
+        const card = state.deck[state.qIdx] || state.deck[0];
+        const ce = LEX.words[card.word] || LEX.words.epistemology;
+        const iv = window.ecclesiaFsrsIntervals(card);
+        const prompt = card.cloze.replace(/\{\{c1::(.*?)\}\}/, (_, w) =>
+          state.revealed
+            ? `<strong style="background:var(--teal-soft);color:var(--teal-ink);padding:1px 6px;border-radius:4px;">${w}</strong>`
+            : `<strong style="background:var(--ochre-soft);color:var(--ochre);padding:1px 8px;border-radius:4px;">[ ? ]</strong>`
+        );
+
+        $("wbQueue").innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <strong style="font-size:14px;">Live FSRS Recall Queue</strong>
+            <span class="st-pill st-4">${state.deck.length} cards</span>
+          </div>
+          <div class="dossier-card" style="padding:14px;">
+            <div style="font-size:11.5px;color:var(--ink-3);margin-bottom:8px;">
+              ${card.sourceDoc} &middot; p. ${card.page} &middot; ${card.dueLabel}
+            </div>
+            <p style="font-family:var(--serif);font-size:15px;line-height:1.62;margin:0 0 12px;">${prompt}</p>
+            <button type="button" class="btn btn-teal" style="width:100%;" id="wbRevealBtn">${state.revealed ? "Hide Definition" : "Reveal Answer"}</button>
+            ${state.revealed ? `
+              <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);font-size:12.5px;">
+                <strong>${ce.word}</strong> <span style="font-family:var(--mono);color:var(--ink-3);">${ce.ipaUs}</span>
+                <p style="margin:6px 0 0;">${ce.senses[0].def}</p>
+                <div class="rate-strip">
+                  <button type="button" class="rate-sm" data-rate="again">Again<span>${iv.again}</span></button>
+                  <button type="button" class="rate-sm" data-rate="hard">Hard<span>${iv.hard}</span></button>
+                  <button type="button" class="rate-sm" data-rate="good">Good<span>${iv.good}</span></button>
+                  <button type="button" class="rate-sm" data-rate="easy">Easy<span>${iv.easy}</span></button>
+                </div>
+              </div>
+            ` : ""}
+          </div>
+
+          <div style="font-size:11.5px;font-weight:700;color:var(--ink-3);margin:14px 0 6px;">UPCOMING QUEUE</div>
+          ${state.deck.map((c, idx) => `
+            <button type="button" class="word-row ${idx === state.qIdx ? "active" : ""}" data-q-idx="${idx}">
+              <span>${c.word}</span>
+              <span style="font-size:11px;color:var(--ink-3);">${c.dueLabel}</span>
+            </button>
+          `).join("")}
+        `;
+      }
+
+      function mineActiveWord() {
+        const e = LEX.words[state.word];
+        if (!state.deck.some(c => c.word === e.word)) {
+          state.deck.unshift({
+            word: e.word, state: "new", mastery: state.familiarity[e.word] || 1,
+            dueLabel: "New", intervalDays: 0, reps: 0, stability: 0.5,
+            sourceDoc: LEX.samplePassage.docTitle, page: LEX.samplePassage.page,
+            cloze: e.contextSentence.replace(new RegExp("\\b" + e.word + "\\b", "i"), `{{c1::${e.word}}}`)
+          });
+          state.qIdx = 0;
+          toast(`Added "${e.word}" to Live FSRS Recall Queue.`);
+        } else {
+          toast(`"${e.word}" is already in your FSRS Queue.`);
+        }
+        renderWorkbench();
+      }
+
+      function switchView(name) {
+        document.querySelectorAll(".vtab").forEach(b => b.classList.toggle("active", b.dataset.view === name));
+        document.querySelectorAll(".workspace").forEach(w => w.classList.toggle("active", w.id === "view-" + name));
+        if (name === "study") {
+          $("stackPop").classList.remove("open");
+          renderWorkbench();
+        }
+      }
+
+      $("wbSearch").addEventListener("input", ev => {
+        state.search = ev.target.value;
+        renderWorkbench();
+      });
+
+      document.addEventListener("change", ev => {
+        const cb = ev.target.closest("[data-toggle-src]");
+        if (!cb) return;
+        state.enabledSources[cb.dataset.toggleSrc] = cb.checked;
+        renderWorkbench();
+      });
+
+      document.addEventListener("click", ev => {
+        const t = ev.target.closest("[data-view],[data-word],[data-chain],[data-set-fam],[data-jump],[data-speak],[data-action],[data-wb-word],[data-q-idx],[data-rate],#wbRevealBtn");
+        if (!t) return;
+        if (t.dataset.view) { switchView(t.dataset.view); return; }
+        if (t.dataset.word) { state.word = t.dataset.word; renderPopup(t.getBoundingClientRect()); return; }
+        if (t.dataset.chain) {
+          const k = t.dataset.chain.toLowerCase();
+          if (LEX.words[k]) {
+            state.word = k;
+            if ($("view-reader").classList.contains("active")) renderPopup();
+            else renderWorkbench();
+          } else {
+            toast(`"${t.dataset.chain}" is available in full offline EDP pack.`);
+          }
+          return;
+        }
+        if (t.dataset.setFam) {
+          const level = Number(t.dataset.setFam);
+          state.familiarity[state.word] = level;
+          renderPdf();
+          renderPopup();
+          toast(`Marked "${state.word}" as Familiarity ${level}/5 across all PDFs.`);
+          return;
+        }
+        if (t.dataset.jump) {
+          const target = $("popScroll") && $("popScroll").querySelector(`[data-band="${t.dataset.jump}"]`);
+          if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+          return;
+        }
+        if (t.dataset.speak) { window.ecclesiaSpeak(t.dataset.speak, t.dataset.accent, 0.95); return; }
+        if (t.dataset.action === "close") { $("stackPop").classList.remove("open"); return; }
+        if (t.dataset.action === "mine") { mineActiveWord(); return; }
+        if (t.dataset.wbWord) { state.word = t.dataset.wbWord; renderWorkbench(); return; }
+        if (t.dataset.qIdx !== undefined) { state.qIdx = Number(t.dataset.qIdx); state.revealed = false; renderWorkbench(); return; }
+        if (t.id === "wbRevealBtn") { state.revealed = !state.revealed; renderWorkbench(); return; }
+        if (t.dataset.rate) {
+          const card = state.deck[state.qIdx];
+          if (t.dataset.rate === "good") { card.stability *= 2.1; card.dueLabel = Math.round(card.stability) + "d"; state.familiarity[card.word] = Math.min(5, (state.familiarity[card.word] || 2) + 1); }
+          else if (t.dataset.rate === "easy") { card.stability *= 3.8; card.dueLabel = Math.round(card.stability) + "d"; state.familiarity[card.word] = 5; }
+          else if (t.dataset.rate === "hard") { card.dueLabel = "1d"; }
+          else { card.stability = 0.5; card.dueLabel = "10m"; }
+          state.revealed = false;
+          state.qIdx = (state.qIdx + 1) % state.deck.length;
+          renderPdf();
+          renderWorkbench();
+          toast(`FSRS updated "${card.word}" -> ${card.dueLabel}`);
+        }
+      });
+
+      $("themeBtn").addEventListener("click", () => {
+        const html = document.documentElement;
+        const next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        html.setAttribute("data-theme", next);
+        $("themeBtn").textContent = next === "dark" ? "Stone Light" : "Slate Dark";
+        renderWorkbench();
+      });
+
+      renderPdf();
+      renderWorkbench();
+      setTimeout(() => {
+        const tok = document.querySelector('[data-word="perspicacious"]');
+        if (tok) renderPopup(tok.getBoundingClientRect());
+      }, 60);
+    })();
+  </script>
+</body>
+</html>

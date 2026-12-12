@@ -1,0 +1,1251 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Prototype 1 - Codex Marginalia | EcclesiaPDF Dictionary & Study</title>
+  <style>
+    :root {
+      --bg: #FBFBFA;
+      --surface: #FFFFFF;
+      --surface-soft: #F3F5F9;
+      --ink: #141824;
+      --ink-2: #4A5368;
+      --ink-3: #7A8499;
+      --rule: #DFE3EC;
+      --rule-strong: #C5CDDC;
+      --accent: #1E3A8A;
+      --accent-soft: #EBF0FF;
+      --accent-ink: #162B66;
+      --gold: #8A5A12;
+      --gold-soft: #FDF6E7;
+      --ok: #146C43;
+      --ok-soft: #EAF7F0;
+      --danger: #B42318;
+      --danger-soft: #FEF2F2;
+      --shadow-pop: 0 18px 44px rgba(17, 24, 39, 0.14), 0 2px 8px rgba(17, 24, 39, 0.06);
+      --serif: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", serif;
+      --sans: "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+      --mono: "Cambria Math", "Cascadia Mono", Consolas, monospace;
+    }
+    [data-theme="dark"] {
+      --bg: #10131A;
+      --surface: #171B25;
+      --surface-soft: #1E2432;
+      --ink: #ECEFF6;
+      --ink-2: #A6B0C4;
+      --ink-3: #76829B;
+      --rule: #2A3142;
+      --rule-strong: #3A445C;
+      --accent: #7EA6FF;
+      --accent-soft: #1B2947;
+      --accent-ink: #CFE0FF;
+      --gold: #E8B968;
+      --gold-soft: #2B2418;
+      --ok: #4ADE80;
+      --ok-soft: #132A1E;
+      --danger: #F87171;
+      --danger-soft: #2E1618;
+      --shadow-pop: 0 22px 54px rgba(0, 0, 0, 0.55), 0 2px 10px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top bar: crisp scholarly chrome */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 10px 22px;
+      border-bottom: 1px solid var(--rule);
+      background: var(--surface);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+    .brand-title {
+      font-family: var(--serif);
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .brand-sub {
+      font-size: 12px;
+      color: var(--ink-3);
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      border: 1px solid var(--rule);
+      border-radius: 6px;
+      overflow: hidden;
+      background: var(--surface-soft);
+    }
+    .mode-btn {
+      border: 0;
+      background: transparent;
+      color: var(--ink-2);
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .mode-btn.active {
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 600;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+    }
+    .badge-count {
+      background: var(--accent-soft);
+      color: var(--accent-ink);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 99px;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn {
+      border: 1px solid var(--rule);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 6px 12px;
+      border-radius: 5px;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn:hover { border-color: var(--rule-strong); background: var(--surface-soft); }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+    [data-theme="dark"] .btn-primary { color: #0B1220; }
+    .btn-primary:hover { filter: brightness(1.06); background: var(--accent); }
+
+    /* Workspace views */
+    .workspace { display: none; min-height: calc(100vh - 51px); }
+    .workspace.active { display: block; }
+
+    /* READER VIEW */
+    .reader-shell {
+      display: grid;
+      grid-template-columns: 1fr 0px;
+      transition: grid-template-columns 180ms ease;
+      min-height: calc(100vh - 51px);
+    }
+    .reader-shell.pinned {
+      grid-template-columns: minmax(520px, 1fr) 430px;
+    }
+
+    .reader-canvas {
+      padding: 36px 40px 80px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+
+    .reader-hint {
+      width: 100%;
+      max-width: 720px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 22px;
+      border-bottom: 1px solid var(--rule);
+      font-size: 12.5px;
+      color: var(--ink-2);
+    }
+    .quick-search {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .quick-search input {
+      border: 1px solid var(--rule);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 5px 10px;
+      border-radius: 5px;
+      font-size: 12.5px;
+      width: 210px;
+    }
+
+    .pdf-page {
+      width: 100%;
+      max-width: 720px;
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      padding: 52px 62px 58px;
+      box-shadow: 0 6px 26px rgba(15, 23, 42, 0.05);
+      position: relative;
+    }
+    .pdf-running-head {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--serif);
+      font-size: 12px;
+      font-style: italic;
+      color: var(--ink-3);
+      padding-bottom: 16px;
+      margin-bottom: 26px;
+      border-bottom: 1px solid var(--rule);
+    }
+    .pdf-h1 {
+      font-family: var(--serif);
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.28;
+      margin: 0 0 8px;
+      letter-spacing: -0.015em;
+    }
+    .pdf-meta {
+      font-size: 13px;
+      color: var(--ink-3);
+      margin-bottom: 26px;
+    }
+    .pdf-body p {
+      font-family: var(--serif);
+      font-size: 17.5px;
+      line-height: 1.82;
+      margin: 0 0 20px;
+      color: var(--ink);
+      text-align: left;
+    }
+
+    /* Clickable scholarly words in PDF */
+    .lex-token {
+      border: 0;
+      background: transparent;
+      font: inherit;
+      color: inherit;
+      padding: 0 2px;
+      margin: 0 -2px;
+      border-bottom: 1.5px dotted var(--accent);
+      cursor: pointer;
+      border-radius: 2px;
+      transition: background 120ms ease;
+    }
+    .lex-token:hover,
+    .lex-token.selected {
+      background: var(--accent-soft);
+      border-bottom-style: solid;
+    }
+    .lex-token.in-study {
+      border-bottom: 1.5px solid var(--ok);
+    }
+
+    /* FLOATING MARGINAL GLOSS POPUP */
+    .gloss-popover {
+      position: fixed;
+      width: 430px;
+      max-height: min(620px, calc(100vh - 84px));
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--rule-strong);
+      border-top: 3px solid var(--accent);
+      box-shadow: var(--shadow-pop);
+      z-index: 60;
+      display: none;
+    }
+    .gloss-popover.open { display: block; }
+
+    /* PINNED RIGHT MARGIN RAIL */
+    .margin-rail {
+      border-left: 1px solid var(--rule);
+      background: var(--surface);
+      overflow-y: auto;
+      height: calc(100vh - 51px);
+      position: sticky;
+      top: 51px;
+      display: none;
+    }
+    .reader-shell.pinned .margin-rail { display: block; }
+
+    /* Shared dictionary card internals */
+    .dict-card { padding: 18px 20px 20px; }
+    .dict-breadcrumbs {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+      font-size: 11.5px;
+      color: var(--ink-3);
+      margin-bottom: 10px;
+    }
+    .crumb-btn {
+      border: 0;
+      background: transparent;
+      color: var(--accent);
+      font-size: 11.5px;
+      cursor: pointer;
+      padding: 0;
+      text-decoration: underline;
+    }
+    .dict-head-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .dict-word {
+      font-family: var(--serif);
+      font-size: 27px;
+      font-weight: 700;
+      line-height: 1.15;
+      margin: 0;
+      letter-spacing: -0.02em;
+    }
+    .dict-syllables {
+      font-size: 12.5px;
+      color: var(--ink-3);
+      margin-top: 2px;
+    }
+    .dict-head-actions {
+      display: flex;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .icon-btn {
+      border: 1px solid var(--rule);
+      background: var(--surface);
+      color: var(--ink-2);
+      height: 28px;
+      padding: 0 9px;
+      border-radius: 4px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .icon-btn:hover { background: var(--surface-soft); color: var(--ink); }
+
+    .phonetic-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin: 12px 0 12px;
+      padding: 8px 10px;
+      background: var(--surface-soft);
+      border-radius: 4px;
+      font-size: 12.5px;
+    }
+    .ipa-pill {
+      border: 1px solid var(--rule);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-family: var(--mono);
+      font-size: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .ipa-pill:hover { border-color: var(--accent); color: var(--accent); }
+    .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 3px;
+      border: 1px solid var(--rule);
+      color: var(--ink-2);
+      background: var(--surface);
+    }
+    .tag.accent { background: var(--accent-soft); border-color: transparent; color: var(--accent-ink); }
+    .tag.gold { background: var(--gold-soft); border-color: transparent; color: var(--gold); }
+    .tag.ok { background: var(--ok-soft); border-color: transparent; color: var(--ok); }
+
+    .source-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2px;
+      border-bottom: 1px solid var(--rule);
+      margin-bottom: 14px;
+    }
+    .source-tab {
+      border: 0;
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      color: var(--ink-3);
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .source-tab.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .sense-list { margin: 0; padding: 0; list-style: none; }
+    .sense-item {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--rule);
+    }
+    .sense-item:last-child { border-bottom: 0; }
+    .sense-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--ink-3);
+      margin-bottom: 4px;
+    }
+    .sense-pos { font-style: italic; font-family: var(--serif); color: var(--accent); font-size: 13px; }
+    .sense-def {
+      font-size: 14px;
+      line-height: 1.56;
+      color: var(--ink);
+      margin: 0 0 6px;
+    }
+    .sense-ex {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 13px;
+      color: var(--ink-2);
+      padding-left: 10px;
+      border-left: 2px solid var(--rule-strong);
+      margin: 0;
+    }
+
+    .chain-word {
+      border: 0;
+      background: transparent;
+      padding: 0;
+      font: inherit;
+      color: var(--accent);
+      border-bottom: 1px dotted var(--accent);
+      cursor: pointer;
+    }
+    .chain-word:hover { background: var(--accent-soft); }
+
+    .section-block {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--rule);
+    }
+    .section-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-2);
+      margin: 0 0 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      border: 1px solid var(--rule);
+      background: var(--surface-soft);
+      color: var(--ink);
+      padding: 3px 8px;
+      border-radius: 3px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .chip:hover { border-color: var(--accent); color: var(--accent); }
+    .chip.syn { background: var(--accent-soft); border-color: transparent; color: var(--accent-ink); font-weight: 500; }
+    .chip.ant { background: var(--danger-soft); border-color: transparent; color: var(--danger); font-weight: 500; }
+    .chip.rel { background: var(--ok-soft); border-color: transparent; color: var(--ok); font-weight: 500; }
+    .chip.colloc { background: var(--gold-soft); border-color: transparent; color: var(--gold); font-style: italic; }
+
+    .rel-strip {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding: 10px 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--rule);
+      border-radius: 5px;
+      margin: 10px 0 12px;
+    }
+    .rel-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .rel-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-3);
+      min-width: 68px;
+      flex-shrink: 0;
+    }
+    .confuse-box {
+      padding: 8px 10px;
+      background: var(--gold-soft);
+      border-left: 3px solid var(--gold);
+      border-radius: 3px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--ink);
+    }
+
+    .etym-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      border-left: 2px solid var(--rule-strong);
+      padding-left: 12px;
+    }
+    .etym-step { font-size: 12.5px; line-height: 1.45; }
+    .etym-era { font-weight: 700; color: var(--gold); margin-right: 6px; }
+    .etym-form { font-family: var(--serif); font-style: italic; font-weight: 600; }
+
+    .bilingual-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      font-size: 12.5px;
+    }
+    .bi-cell {
+      padding: 6px 8px;
+      background: var(--surface-soft);
+      border-radius: 4px;
+    }
+    .bi-lang { font-size: 11px; color: var(--ink-3); font-weight: 600; }
+
+    .dict-footer {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--rule);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .speed-note { font-size: 11px; color: var(--ink-3); font-family: var(--mono); }
+
+    /* STUDY DESK VIEW */
+    .study-layout {
+      display: grid;
+      grid-template-columns: 270px minmax(460px, 1fr) 360px;
+      min-height: calc(100vh - 51px);
+    }
+    .study-rail {
+      border-right: 1px solid var(--rule);
+      background: var(--surface);
+      padding: 20px 18px;
+    }
+    .study-stage {
+      padding: 30px 38px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 22px;
+    }
+    .study-inspector {
+      border-left: 1px solid var(--rule);
+      background: var(--surface);
+      padding: 20px 20px;
+      overflow-y: auto;
+    }
+
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .kpi {
+      border: 1px solid var(--rule);
+      padding: 10px 8px;
+      text-align: center;
+      border-radius: 4px;
+    }
+    .kpi-val { font-family: var(--serif); font-size: 20px; font-weight: 700; }
+    .kpi-lbl { font-size: 11px; color: var(--ink-3); }
+
+    .deck-item {
+      width: 100%;
+      text-align: left;
+      border: 1px solid transparent;
+      background: transparent;
+      padding: 9px 10px;
+      border-radius: 5px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+      color: var(--ink);
+    }
+    .deck-item:hover { background: var(--surface-soft); }
+    .deck-item.active { background: var(--accent-soft); border-color: var(--accent); }
+    .deck-word { font-family: var(--serif); font-size: 14.5px; font-weight: 600; }
+    .deck-state { font-size: 11px; color: var(--ink-3); }
+
+    .flashcard {
+      width: 100%;
+      max-width: 620px;
+      background: var(--surface);
+      border: 1px solid var(--rule-strong);
+      border-top: 3px solid var(--accent);
+      padding: 30px 34px 26px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+    }
+    .fc-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--ink-3);
+      margin-bottom: 18px;
+    }
+    .fc-sentence {
+      font-family: var(--serif);
+      font-size: 19px;
+      line-height: 1.72;
+      margin: 0 0 18px;
+    }
+    .cloze-blank {
+      display: inline-block;
+      min-width: 120px;
+      border-bottom: 2px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-ink);
+      font-weight: 700;
+      padding: 0 10px;
+      text-align: center;
+      border-radius: 3px;
+    }
+    .fc-answer {
+      margin-top: 18px;
+      padding-top: 18px;
+      border-top: 1px solid var(--rule);
+      display: none;
+    }
+    .fc-answer.shown { display: block; }
+    .fsrs-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 18px;
+    }
+    .fsrs-btn {
+      border: 1px solid var(--rule);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 10px 8px;
+      border-radius: 5px;
+      cursor: pointer;
+      text-align: center;
+    }
+    .fsrs-btn:hover { border-color: var(--accent); background: var(--surface-soft); }
+    .fsrs-btn strong { display: block; font-size: 13px; }
+    .fsrs-btn span { font-size: 11px; color: var(--ink-3); font-family: var(--mono); }
+
+    .pack-table {
+      width: 100%;
+      max-width: 620px;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      background: var(--surface);
+      border: 1px solid var(--rule);
+    }
+    .pack-table th, .pack-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--rule);
+      text-align: left;
+    }
+    .pack-table th { color: var(--ink-3); font-weight: 600; background: var(--surface-soft); }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--ink);
+      color: var(--surface);
+      padding: 9px 16px;
+      border-radius: 5px;
+      font-size: 13px;
+      z-index: 90;
+      display: none;
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-title">Codex Marginalia</span>
+      <span class="brand-sub">Prototype 1: Editorial Scholarly Margin & Desk</span>
+    </div>
+    <nav class="mode-switch" aria-label="Workspace view">
+      <button type="button" class="mode-btn active" data-view="reader">PDF Reader & Popup</button>
+      <button type="button" class="mode-btn" data-view="study">Scholar's Study Desk <span class="badge-count" id="deckBadge">5</span></button>
+    </nav>
+    <div class="top-actions">
+      <button type="button" class="btn" id="pinToggleBtn">Pin to Margin Rail</button>
+      <button type="button" class="btn" id="themeBtn">Dark Mode</button>
+      <a class="btn" href="index.html">All 3 Prototypes</a>
+    </div>
+  </header>
+
+  <!-- VIEW 1: PDF READER + MARGINAL GLOSS POPUP -->
+  <main class="workspace active" id="view-reader">
+    <div class="reader-shell" id="readerShell">
+      <section class="reader-canvas">
+        <div class="reader-hint">
+          <span>Click any underlined scholarly term on the PDF page to open its marginal gloss. Click words inside definitions to chain deeper.</span>
+          <div class="quick-search">
+            <input type="search" id="quickLookupInput" list="lexWordsList" placeholder="Jump to any word..." />
+            <datalist id="lexWordsList"></datalist>
+          </div>
+        </div>
+
+        <article class="pdf-page" id="pdfPage">
+          <div class="pdf-running-head">
+            <span id="docTitleHead"></span>
+            <span>Page 114</span>
+          </div>
+          <h1 class="pdf-h1">Chapter 4. Epistemic Foundations and Textual Method</h1>
+          <div class="pdf-meta" id="docAuthorHead"></div>
+          <div class="pdf-body" id="pdfBody"></div>
+        </article>
+      </section>
+
+      <aside class="margin-rail" id="marginRail" aria-label="Pinned dictionary margin"></aside>
+    </div>
+
+    <div class="gloss-popover" id="glossPopover" role="dialog" aria-label="Dictionary lookup"></div>
+  </main>
+
+  <!-- VIEW 2: SCHOLAR'S STUDY DESK -->
+  <main class="workspace" id="view-study">
+    <div class="study-layout">
+      <aside class="study-rail">
+        <div class="kpi-row">
+          <div class="kpi"><div class="kpi-val" id="kpiDue">3</div><div class="kpi-lbl">Due today</div></div>
+          <div class="kpi"><div class="kpi-val">14d</div><div class="kpi-lbl">Streak</div></div>
+          <div class="kpi"><div class="kpi-val">94%</div><div class="kpi-lbl">Retention</div></div>
+        </div>
+        <div class="section-title"><span>Mined Vocabulary Deck</span><span id="deckCountLabel">5 cards</span></div>
+        <div id="deckList"></div>
+      </aside>
+
+      <section class="study-stage">
+        <div class="flashcard" id="flashcardStage"></div>
+        <table class="pack-table" aria-label="Installed offline EDP dictionary packs">
+          <thead>
+            <tr><th>Offline EDP Pack</th><th>Entries</th><th>Wire (.br)</th><th>On Disk (.edp)</th></tr>
+          </thead>
+          <tbody id="packRows"></tbody>
+        </table>
+      </section>
+
+      <aside class="study-inspector" id="studyInspector"></aside>
+    </div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="shared-data.js"></script>
+  <script>
+    (function () {
+      const LEX = window.ECCLESIA_LEXICON;
+      const state = {
+        activeWord: "epistemology",
+        trail: ["epistemology"],
+        activeSource: "All",
+        pinned: false,
+        deck: LEX.initialStudyDeck.map(c => Object.assign({}, c)),
+        studyIndex: 0,
+        answerShown: false
+      };
+
+      const $ = id => document.getElementById(id);
+      const toast = msg => {
+        const el = $("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => el.classList.remove("show"), 2200);
+      };
+
+      // Populate datalist
+      const dl = $("lexWordsList");
+      Object.keys(LEX.words).forEach(w => {
+        const opt = document.createElement("option");
+        opt.value = w;
+        dl.appendChild(opt);
+      });
+
+      // Render PDF passage
+      function renderPassage() {
+        $("docTitleHead").textContent = LEX.samplePassage.docTitle;
+        $("docAuthorHead").textContent = LEX.samplePassage.author;
+        const studied = new Set(state.deck.map(d => d.word));
+        $("pdfBody").innerHTML = LEX.samplePassage.paragraphs.map(p => {
+          const html = p.replace(/\{(\w+)\}/g, (_, w) => {
+            const cls = [
+              "lex-token",
+              w === state.activeWord ? "selected" : "",
+              studied.has(w) ? "in-study" : ""
+            ].filter(Boolean).join(" ");
+            return `<button type="button" class="${cls}" data-word="${w}">${w}</button>`;
+          });
+          return `<p>${html}</p>`;
+        }).join("");
+      }
+
+      // Build dictionary card HTML (shared by floating popover and pinned margin rail)
+      function buildDictHtml(wordKey) {
+        const e = LEX.words[wordKey] || LEX.words.epistemology;
+        const inDeck = state.deck.find(d => d.word === e.word);
+        const sources = ["All", "Thesaurus & Related", ...Array.from(new Set(e.senses.map(s => s.source)))];
+        const isThesaurusTab = state.activeSource === "Thesaurus & Related";
+        const filteredSenses = state.activeSource === "All"
+          ? e.senses.slice(0, 2)
+          : e.senses.filter(s => s.source === state.activeSource);
+
+        const quickRelationsStrip = `
+          <div class="rel-strip">
+            <div class="rel-row">
+              <span class="rel-label">Synonyms</span>
+              <div class="chip-row">${e.synonyms.slice(0, 5).map(s => `<button type="button" class="chip syn" data-chain="${s.toLowerCase()}">${s}</button>`).join("")}</div>
+            </div>
+            <div class="rel-row">
+              <span class="rel-label">Antonyms</span>
+              <div class="chip-row">${e.antonyms.slice(0, 4).map(s => `<button type="button" class="chip ant" data-chain="${s.toLowerCase()}">${s}</button>`).join("")}</div>
+            </div>
+            <div class="rel-row">
+              <span class="rel-label">Related</span>
+              <div class="chip-row">${(e.relatedWords || []).slice(0, 5).map(s => `<button type="button" class="chip rel" data-chain="${s.toLowerCase()}">${s}</button>`).join("")}</div>
+            </div>
+          </div>`;
+
+        const fullThesaurusBody = `
+          <div class="section-block" style="margin-top:0;padding-top:0;border-top:0;">
+            <div class="section-title"><span>Synonyms (Moby Thesaurus + WordNet)</span><span>${e.synonyms.length}</span></div>
+            <div class="chip-row">${e.synonyms.map(s => `<button type="button" class="chip syn" data-chain="${s.toLowerCase()}">${s}</button>`).join("")}</div>
+          </div>
+          <div class="section-block">
+            <div class="section-title"><span>Antonyms &amp; Contrasts</span><span>${e.antonyms.length}</span></div>
+            <div class="chip-row">${e.antonyms.map(s => `<button type="button" class="chip ant" data-chain="${s.toLowerCase()}">${s}</button>`).join("")}</div>
+          </div>
+          <div class="section-block">
+            <div class="section-title"><span>Related Words &amp; Semantic Hierarchy</span><span>WordNet</span></div>
+            <div class="rel-row" style="margin-bottom:6px;"><span class="rel-label">Related</span><div class="chip-row">${(e.relatedWords || []).map(s => `<button type="button" class="chip rel" data-chain="${s.toLowerCase()}">${s}</button>`).join("")}</div></div>
+            <div class="rel-row" style="margin-bottom:6px;"><span class="rel-label">Broader</span><div class="chip-row">${(e.hypernyms || []).map(s => `<button type="button" class="chip" data-chain="${s.toLowerCase()}">${s}</button>`).join("")}</div></div>
+            <div class="rel-row"><span class="rel-label">Narrower</span><div class="chip-row">${(e.hyponyms || []).map(s => `<button type="button" class="chip" data-chain="${s.toLowerCase()}">${s}</button>`).join("")}</div></div>
+          </div>
+          <div class="section-block">
+            <div class="section-title"><span>Word Family &amp; Derivatives</span><span>Morphology</span></div>
+            <div class="chip-row">${(e.wordFamily || e.forms).map(f => `<span class="chip">${f}</span>`).join("")}</div>
+          </div>
+          <div class="section-block">
+            <div class="section-title"><span>Common Collocations &amp; Phrases</span><span>Corpus</span></div>
+            <div class="chip-row">${(e.collocations || []).map(c => `<span class="chip colloc">"${c}"</span>`).join("")}</div>
+          </div>
+          ${(e.confusables || []).length ? `
+          <div class="section-block">
+            <div class="section-title"><span>Don't Confuse With</span><span>Usage Nuance</span></div>
+            ${e.confusables.map(cf => `<div class="confuse-box"><strong>vs. ${cf.word}:</strong> ${cf.diff}</div>`).join("")}
+          </div>` : ""}`;
+
+        const crumbs = state.trail.length > 1
+          ? `<div class="dict-breadcrumbs">Trail: ${state.trail.map((w, i) =>
+              i === state.trail.length - 1
+                ? `<strong>${w}</strong>`
+                : `<button type="button" class="crumb-btn" data-trail-idx="${i}">${w}</button> &rsaquo; `
+            ).join("")}</div>`
+          : "";
+
+        return `
+          <div class="dict-card">
+            ${crumbs}
+            <div class="dict-head-row">
+              <div>
+                <h2 class="dict-word">${e.word}</h2>
+                <div class="dict-syllables">${e.syllables} &middot; ${e.pos} &middot; ${e.stress}</div>
+              </div>
+              <div class="dict-head-actions">
+                <button type="button" class="icon-btn" data-action="pin">${state.pinned ? "Unpin" : "Pin"}</button>
+                <button type="button" class="icon-btn" data-action="close" title="Close (Esc)">&times;</button>
+              </div>
+            </div>
+
+            <div class="phonetic-bar">
+              <button type="button" class="ipa-pill" data-speak="${e.word}" data-accent="US">&#9654; US ${e.ipaUs}</button>
+              <button type="button" class="ipa-pill" data-speak="${e.word}" data-accent="UK">&#9654; UK ${e.ipaUk}</button>
+              <button type="button" class="ipa-pill" data-speak="${e.word}" data-accent="US" data-rate="0.65">0.65x</button>
+            </div>
+
+            <div class="meta-strip">
+              <span class="tag accent">CEFR ${e.cefr}</span>
+              <span class="tag">${e.freqLabel} (#${e.freqRank.toLocaleString()})</span>
+              ${e.exams.map(x => `<span class="tag gold">${x}</span>`).join("")}
+              ${inDeck ? `<span class="tag ok">In Study: ${inDeck.dueLabel}</span>` : ""}
+            </div>
+
+            <div class="source-tabs">
+              ${sources.map(src => `<button type="button" class="source-tab ${src === state.activeSource ? "active" : ""}" data-source="${src}">${src}</button>`).join("")}
+            </div>
+
+            ${isThesaurusTab ? fullThesaurusBody : `
+              ${quickRelationsStrip}
+              <ol class="sense-list">
+                ${filteredSenses.map((s, idx) => `
+                  <li class="sense-item">
+                    <div class="sense-head">
+                      <span class="sense-pos">${idx + 1}. ${s.pos}</span>
+                      <span>${s.source}</span>
+                    </div>
+                    <p class="sense-def">${window.ecclesiaLinkifyText(s.def, e.word)}</p>
+                    <p class="sense-ex">"${window.ecclesiaLinkifyText(s.example, e.word)}"</p>
+                  </li>
+                `).join("")}
+              </ol>
+
+              ${(e.confusables || []).length ? `
+              <div class="section-block">
+                <div class="section-title"><span>Don't Confuse With &amp; Usage Note</span><span>Scholarly</span></div>
+                ${e.confusables.map(cf => `<div class="confuse-box"><strong>vs. ${cf.word}:</strong> ${cf.diff}</div>`).join("")}
+                ${e.usageNote ? `<div style="font-size:12px;color:var(--ink-2);margin-top:6px;">${e.usageNote}</div>` : ""}
+              </div>` : ""}
+
+              <div class="section-block">
+                <div class="section-title"><span>Collocations &amp; Word Family</span><span>Lemmatized</span></div>
+                <div class="chip-row" style="margin-bottom:6px;">${(e.collocations || []).map(c => `<span class="chip colloc">"${c}"</span>`).join("")}</div>
+                <div class="chip-row">${(e.wordFamily || e.forms).map(f => `<span class="chip">${f}</span>`).join("")}</div>
+              </div>
+
+              <div class="section-block">
+                <div class="section-title"><span>Etymology Lineage</span><span>Historical</span></div>
+                <div class="etym-steps">
+                  ${e.etymology.map(st => `<div class="etym-step"><span class="etym-era">${st.era}</span><span class="etym-form">${st.form}</span>: ${st.meaning}</div>`).join("")}
+                </div>
+              </div>
+
+              <div class="section-block">
+                <div class="section-title"><span>Bilingual Equivalents</span><span>FreeDict</span></div>
+                <div class="bilingual-grid">
+                  <div class="bi-cell"><div class="bi-lang">German (FreeDict)</div>${e.bilingual.de}</div>
+                  <div class="bi-cell"><div class="bi-lang">Spanish (FreeDict)</div>${e.bilingual.es}</div>
+                  <div class="bi-cell"><div class="bi-lang">French (FreeDict)</div>${e.bilingual.fr}</div>
+                  <div class="bi-cell"><div class="bi-lang">Arabic (FreeDict)</div>${e.bilingual.ar}</div>
+                </div>
+              </div>
+            `}
+
+            <div class="dict-footer">
+              <span class="speed-note">${e.lookupUs} &mu;s &middot; Offline EDP</span>
+              <button type="button" class="btn btn-primary" data-action="mine">${inDeck ? "Open in Study Desk" : "+ Mine to Study (S)"}</button>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderDictionary(anchorRect) {
+        const html = buildDictHtml(state.activeWord);
+        const pop = $("glossPopover");
+        const rail = $("marginRail");
+        if (state.pinned) {
+          pop.classList.remove("open");
+          rail.innerHTML = html;
+        } else {
+          rail.innerHTML = "";
+          pop.innerHTML = html;
+          pop.classList.add("open");
+          if (anchorRect) {
+            const popW = 430;
+            const popH = Math.min(620, window.innerHeight - 84);
+            // Prefer sitting cleanly below the target word so reading context stays visible
+            let left = Math.min(window.innerWidth - popW - 18, Math.max(18, anchorRect.left));
+            let top = anchorRect.bottom + 14;
+            if (top + popH > window.innerHeight - 16) {
+              // Anchor neatly to right edge without overflowing viewport bottom
+              left = Math.max(18, window.innerWidth - popW - 22);
+              top = Math.max(66, Math.min(window.innerHeight - popH - 18, anchorRect.top - 12));
+            }
+            pop.style.left = left + "px";
+            pop.style.top = top + "px";
+          } else if (!pop.style.left) {
+            pop.style.left = Math.max(24, window.innerWidth - 454) + "px";
+            pop.style.top = "72px";
+          }
+        }
+        renderPassage();
+      }
+
+      function openWord(word, anchorRect, resetTrail) {
+        const key = (word || "").toLowerCase();
+        if (!LEX.words[key]) {
+          toast(`"${word}" is not in this demo subset (full offline EDP covers 1.4M+ words).`);
+          return;
+        }
+        state.activeWord = key;
+        state.activeSource = "All";
+        if (resetTrail) {
+          state.trail = [key];
+        } else if (state.trail[state.trail.length - 1] !== key) {
+          state.trail.push(key);
+        }
+        renderDictionary(anchorRect);
+      }
+
+      function mineCurrentWord() {
+        const e = LEX.words[state.activeWord];
+        const existingIdx = state.deck.findIndex(c => c.word === e.word);
+        if (existingIdx >= 0) {
+          state.studyIndex = existingIdx;
+          switchView("study");
+          return;
+        }
+        state.deck.unshift({
+          word: e.word,
+          state: "new",
+          mastery: 1,
+          dueLabel: "New",
+          intervalDays: 0,
+          reps: 0,
+          stability: 0.5,
+          sourceDoc: LEX.samplePassage.docTitle,
+          page: LEX.samplePassage.page,
+          cloze: e.contextSentence.replace(new RegExp("\\b" + e.word + "\\b", "i"), `{{c1::${e.word}}}`)
+        });
+        state.studyIndex = 0;
+        $("deckBadge").textContent = String(state.deck.length);
+        renderDictionary();
+        renderStudy();
+        toast(`Mined "${e.word}" with p. ${LEX.samplePassage.page} context into Study Desk.`);
+      }
+
+      // Study Desk renderer
+      function renderStudy() {
+        $("deckBadge").textContent = String(state.deck.length);
+        $("deckCountLabel").textContent = `${state.deck.length} cards`;
+        $("kpiDue").textContent = String(state.deck.filter(d => d.dueLabel === "Due now" || d.dueLabel === "New").length);
+
+        $("deckList").innerHTML = state.deck.map((c, idx) => `
+          <button type="button" class="deck-item ${idx === state.studyIndex ? "active" : ""}" data-study-idx="${idx}">
+            <div>
+              <div class="deck-word">${c.word}</div>
+              <div class="deck-state">p. ${c.page} &middot; ${c.state}</div>
+            </div>
+            <span class="tag ${c.dueLabel === "Due now" ? "gold" : c.state === "mastered" ? "ok" : ""}">${c.dueLabel}</span>
+          </button>
+        `).join("");
+
+        const card = state.deck[state.studyIndex] || state.deck[0];
+        const entry = LEX.words[card.word] || LEX.words.epistemology;
+        const iv = window.ecclesiaFsrsIntervals(card);
+        const promptSentence = card.cloze.replace(/\{\{c1::(.*?)\}\}/, (_, w) =>
+          state.answerShown
+            ? `<span class="cloze-blank">${w}</span>`
+            : `<span class="cloze-blank">[ &hellip; ]</span>`
+        );
+
+        $("flashcardStage").innerHTML = `
+          <div class="fc-meta">
+            <span>FSRS-5 Cloze Card &middot; ${card.sourceDoc}, p. ${card.page}</span>
+            <span>Mastery ${card.mastery}/5</span>
+          </div>
+          <p class="fc-sentence">${promptSentence}</p>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <button type="button" class="btn btn-primary" id="revealBtn">${state.answerShown ? "Hide Answer" : "Reveal Answer (Space)"}</button>
+            <button type="button" class="btn" data-speak="${entry.word}" data-accent="US">&#9654; Pronounce</button>
+            <button type="button" class="btn" id="jumpBackBtn">Jump to PDF p. ${card.page}</button>
+          </div>
+          <div class="fc-answer ${state.answerShown ? "shown" : ""}">
+            <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:6px;">
+              <strong style="font-family:var(--serif);font-size:21px;">${entry.word}</strong>
+              <span style="font-family:var(--mono);font-size:12.5px;color:var(--ink-3);">${entry.ipaUs}</span>
+              <span class="tag accent">${entry.pos}</span>
+            </div>
+            <p class="sense-def">${entry.senses[0].def}</p>
+            <div class="fsrs-row">
+              <button type="button" class="fsrs-btn" data-rate="again"><strong>1 Again</strong><span>${iv.again}</span></button>
+              <button type="button" class="fsrs-btn" data-rate="hard"><strong>2 Hard</strong><span>${iv.hard}</span></button>
+              <button type="button" class="fsrs-btn" data-rate="good"><strong>3 Good</strong><span>${iv.good}</span></button>
+              <button type="button" class="fsrs-btn" data-rate="easy"><strong>4 Easy</strong><span>${iv.easy}</span></button>
+            </div>
+          </div>
+        `;
+
+        const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+        const svg = window.ecclesiaBuildSemanticSvg(entry, isDark ? {
+          centerFill: "#7EA6FF", centerText: "#0B1220",
+          synFill: "#1B2947", synStroke: "#7EA6FF", synText: "#DBEAFE",
+          antFill: "#3B181B", antStroke: "#F87171", antText: "#FECACA",
+          hypFill: "#132A1E", hypStroke: "#4ADE80", hypText: "#DCFCE7",
+          edge: "#3A445C"
+        } : null);
+
+        $("studyInspector").innerHTML = `
+          <div class="section-title"><span>Semantic Constellation</span><span>WordNet + Moby</span></div>
+          ${svg}
+          <div class="section-block">
+            <div class="section-title"><span>Etymology Timeline</span><span>Origin</span></div>
+            <div class="etym-steps">
+              ${entry.etymology.map(st => `<div class="etym-step"><span class="etym-era">${st.era}</span><span class="etym-form">${st.form}</span>: ${st.meaning}</div>`).join("")}
+            </div>
+          </div>
+          <div class="section-block">
+            <div class="section-title"><span>Cognate Roots</span><span>Click to inspect</span></div>
+            <div class="chip-row">${entry.cognates.map(c => `<button type="button" class="chip" data-chain="${c.toLowerCase()}">${c}</button>`).join("")}</div>
+          </div>
+        `;
+
+        $("packRows").innerHTML = LEX.packs.map(p => `
+          <tr>
+            <td><strong>${p.name}</strong></td>
+            <td>${p.entries}</td>
+            <td style="font-family:var(--mono);color:var(--accent);font-weight:600;">${p.wireSize}</td>
+            <td style="font-family:var(--mono);">${p.diskSize}</td>
+          </tr>
+        `).join("");
+      }
+
+      function switchView(name) {
+        document.querySelectorAll(".mode-btn").forEach(b => b.classList.toggle("active", b.dataset.view === name));
+        document.querySelectorAll(".workspace").forEach(w => w.classList.toggle("active", w.id === "view-" + name));
+        if (name === "study") renderStudy();
+      }
+
+      // Global click delegation
+      document.addEventListener("click", ev => {
+        const t = ev.target.closest("[data-view],[data-word],[data-chain],[data-trail-idx],[data-source],[data-speak],[data-action],[data-study-idx],[data-rate],#revealBtn,#jumpBackBtn");
+        if (!t) return;
+        if (t.dataset.view) { switchView(t.dataset.view); return; }
+        if (t.dataset.word) { openWord(t.dataset.word, t.getBoundingClientRect(), true); return; }
+        if (t.dataset.chain) { openWord(t.dataset.chain, null, false); switchView("reader"); return; }
+        if (t.dataset.trailIdx !== undefined) {
+          const i = Number(t.dataset.trailIdx);
+          state.trail = state.trail.slice(0, i + 1);
+          state.activeWord = state.trail[i];
+          renderDictionary();
+          return;
+        }
+        if (t.dataset.source) { state.activeSource = t.dataset.source; renderDictionary(); return; }
+        if (t.dataset.speak) {
+          window.ecclesiaSpeak(t.dataset.speak, t.dataset.accent, t.dataset.rate ? Number(t.dataset.rate) : 0.95);
+          toast(`Playing offline neural pronunciation (${t.dataset.accent})...`);
+          return;
+        }
+        if (t.dataset.action === "pin") {
+          state.pinned = !state.pinned;
+          $("readerShell").classList.toggle("pinned", state.pinned);
+          $("pinToggleBtn").textContent = state.pinned ? "Unpin Margin Rail" : "Pin to Margin Rail";
+          renderDictionary();
+          return;
+        }
+        if (t.dataset.action === "close") {
+          if (state.pinned) {
+            state.pinned = false;
+            $("readerShell").classList.remove("pinned");
+            $("pinToggleBtn").textContent = "Pin to Margin Rail";
+          }
+          $("glossPopover").classList.remove("open");
+          return;
+        }
+        if (t.dataset.action === "mine") { mineCurrentWord(); return; }
+        if (t.dataset.studyIdx !== undefined) {
+          state.studyIndex = Number(t.dataset.studyIdx);
+          state.answerShown = false;
+          renderStudy();
+          return;
+        }
+        if (t.id === "revealBtn") { state.answerShown = !state.answerShown; renderStudy(); return; }
+        if (t.id === "jumpBackBtn") {
+          const card = state.deck[state.studyIndex];
+          switchView("reader");
+          openWord(card.word, null, true);
+          toast(`Jumped back to SourceAnchor on page ${card.page}.`);
+          return;
+        }
+        if (t.dataset.rate) {
+          const card = state.deck[state.studyIndex];
+          const r = t.dataset.rate;
+          if (r === "again") { card.stability = 0.5; card.dueLabel = "10m"; }
+          if (r === "hard") { card.stability *= 1.1; card.dueLabel = "1d"; card.state = "learning"; }
+          if (r === "good") { card.stability *= 2.1; card.mastery = Math.min(5, card.mastery + 1); card.dueLabel = Math.round(card.stability) + "d"; card.state = "familiar"; }
+          if (r === "easy") { card.stability *= 3.8; card.mastery = 5; card.dueLabel = Math.round(card.stability) + "d"; card.state = "mastered"; }
+          state.answerShown = false;
+          state.studyIndex = (state.studyIndex + 1) % state.deck.length;
+          renderStudy();
+          toast(`FSRS-5 scheduled "${card.word}" -> ${card.dueLabel}.`);
+        }
+      });
+
+      $("pinToggleBtn").addEventListener("click", () => {
+        state.pinned = !state.pinned;
+        $("readerShell").classList.toggle("pinned", state.pinned);
+        $("pinToggleBtn").textContent = state.pinned ? "Unpin Margin Rail" : "Pin to Margin Rail";
+        renderDictionary();
+      });
+
+      $("themeBtn").addEventListener("click", () => {
+        const html = document.documentElement;
+        const next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        html.setAttribute("data-theme", next);
+        $("themeBtn").textContent = next === "dark" ? "Light Mode" : "Dark Mode";
+        renderStudy();
+      });
+
+      $("quickLookupInput").addEventListener("change", ev => {
+        const v = ev.target.value.trim().toLowerCase();
+        if (v) openWord(v, null, true);
+      });
+
+      document.addEventListener("keydown", ev => {
+        if (ev.target.tagName === "INPUT") return;
+        if (ev.key === "Escape") $("glossPopover").classList.remove("open");
+        if (ev.key.toLowerCase() === "s" && $("view-reader").classList.contains("active")) mineCurrentWord();
+        if (ev.key === " " && $("view-study").classList.contains("active")) {
+          ev.preventDefault();
+          state.answerShown = !state.answerShown;
+          renderStudy();
+        }
+      });
+
+      // Boot with live passage and open initial gloss so user sees it immediately
+      renderPassage();
+      renderStudy();
+      setTimeout(() => {
+        const firstToken = document.querySelector(".lex-token");
+        if (firstToken) openWord("epistemology", firstToken.getBoundingClientRect(), true);
+      }, 60);
+    })();
+  </script>
+</body>
+</html>

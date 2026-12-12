@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>EcclesiaPDF Dictionary & Study Prototypes (3 Directions)</title>
+  <style>
+    :root {
+      --bg: #F6F7FA;
+      --surface: #FFFFFF;
+      --ink: #121826;
+      --ink-2: #4B5565;
+      --ink-3: #727D91;
+      --border: #E2E6EE;
+      --sans: "Segoe UI Variable Text", "Segoe UI", -apple-system, sans-serif;
+      --serif: Georgia, "Iowan Old Style", serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      padding: 40px 24px 64px;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 1140px; margin: 0 auto; }
+    h1 {
+      font-family: var(--serif);
+      font-size: 32px;
+      margin: 0 0 8px;
+      letter-spacing: -0.02em;
+    }
+    .lead {
+      font-size: 15.5px;
+      color: var(--ink-2);
+      max-width: 780px;
+      line-height: 1.6;
+      margin: 0 0 32px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 8px 28px rgba(15, 23, 42, 0.05);
+    }
+    .swatch {
+      height: 86px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      color: #fff;
+    }
+    .s1 { background: linear-gradient(135deg, #1E3A8A, #334E9B); }
+    .s2 { background: linear-gradient(135deg, #0A66FF, #0E9F6E); }
+    .s3 { background: linear-gradient(135deg, #0F6B5B, #1F4E46); }
+    .swatch small { opacity: 0.86; font-size: 11.5px; font-weight: 600; }
+    .swatch strong { font-size: 21px; letter-spacing: -0.015em; }
+    .body {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+    }
+    .desc { font-size: 13.8px; color: var(--ink-2); line-height: 1.56; margin: 0; }
+    ul {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 13px;
+      color: var(--ink);
+      line-height: 1.6;
+    }
+    .cta {
+      margin-top: auto;
+      padding-top: 8px;
+    }
+    .open-btn {
+      display: inline-block;
+      width: 100%;
+      text-align: center;
+      padding: 11px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 13.5px;
+      text-decoration: none;
+      color: #fff;
+    }
+    .b1 { background: #1E3A8A; }
+    .b2 { background: #0A66FF; }
+    .b3 { background: #0F6B5B; }
+    .open-btn:hover { filter: brightness(1.08); }
+
+    .matrix {
+      margin-top: 32px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px 24px;
+    }
+    .matrix h2 { margin: 0 0 12px; font-size: 18px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--ink-3); font-weight: 600; background: #FAFBFD; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>EcclesiaPDF Dictionary &amp; Study Prototypes</h1>
+    <p class="lead">
+      Three genuinely distinct interactive designs for the offline Dictionary Popup and Study Area.
+      Every prototype runs live in your browser with clickable PDF passages, recursive word chaining,
+      interactive WordNet/Moby semantic graphs, etymology timelines, US/UK pronunciation playback,
+      1-click flashcard mining, and live FSRS-5 spaced-repetition review.
+    </p>
+
+    <div class="grid">
+      <article class="card">
+        <div class="swatch" style="background:linear-gradient(135deg,#1E3A8A,#0F6B5B);">
+          <small>Default &middot; Built Into EcclesiaPDF</small>
+          <strong>Ecclesia Hybrid</strong>
+        </div>
+        <div class="body">
+          <p class="desc">Combines editorial calm &amp; Pin-to-Margin, live Word Wise slider, LingQ 1-5 mastery, simultaneous stacked dicts, and portable JSON bookmark backup.</p>
+          <ul>
+            <li><strong>Bookmark icon toggle</strong> saving to portable <code>dictionary_bookmarks.json</code> with Export / Import merge.</li>
+            <li>Live <strong>Font, Size &amp; Line Spacing</strong> controls matching Settings &rarr; Dictionary.</li>
+            <li>Above-the-fold Synonyms, Antonyms, Related, Confusables, and Hybrid FSRS Recall.</li>
+          </ul>
+          <div class="cta"><a class="open-btn" style="background:#1E3A8A;" href="prototype-4-ecclesia-hybrid.html">Launch Ecclesia Hybrid (Default)</a></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="swatch s1">
+          <small>Prototype 1 &middot; Swiss-Oxford Print Tradition</small>
+          <strong>Codex Marginalia</strong>
+        </div>
+        <div class="body">
+          <p class="desc">Archival editorial calm designed for long-form scholarly PDF reading without visual clutter.</p>
+          <ul>
+            <li>Floating Marginal Gloss card with <strong>1-click Pin to Margin Rail</strong> (never covers PDF text).</li>
+            <li>Recursive lookup breadcrumbs &amp; clean multi-dictionary source tabs.</li>
+            <li><strong>Scholar's Study Desk</strong>: paper-tactile FSRS Cloze cards with PDF page jump-back + side semantic constellation.</li>
+            <li>Light Archival &amp; Deep Indigo Dark mode.</li>
+          </ul>
+          <div class="cta"><a class="open-btn b1" href="prototype-1-codex-marginalia.html">Launch Prototype 1</a></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="swatch s2">
+          <small>Prototype 2 &middot; Apple Dictionary &times; Yomitan &times; Kindle</small>
+          <strong>Lumina Lens</strong>
+        </div>
+        <div class="body">
+          <p class="desc">Speed-of-thought translucent glass popover with passive reading assistance and interactive drills.</p>
+          <ul>
+            <li><strong>Live Kindle Word Wise slider</strong> (Off &rarr; C2 &rarr; All) showing inline ruby glosses directly above hard PDF words.</li>
+            <li>Yomitan hover-to-lookup lens + <strong>clickable color-coded IPA phonemes</strong> with articulation tips.</li>
+            <li><strong>Focus Bento Studio</strong>: 28-day study heatmap, 3D flip FSRS recall, and interactive <strong>Synonym Sprint</strong> quiz.</li>
+            <li>Daylight Frosted &amp; Obsidian Glass Dark mode.</li>
+          </ul>
+          <div class="cta"><a class="open-btn b2" href="prototype-2-lumina-lens.html">Launch Prototype 2</a></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="swatch s3">
+          <small>Prototype 3 &middot; GoldenDict-ng &times; OED &times; LingQ</small>
+          <strong>Lexicon Workbench</strong>
+        </div>
+        <div class="body">
+          <p class="desc">High-density power-scholar environment combining simultaneous multi-dictionary stacks with corpus mastery tracking.</p>
+          <ul>
+            <li><strong>LingQ Familiarity State Bar (1-5)</strong> that live-colors every word on the PDF page by your mastery level.</li>
+            <li><strong>GoldenDict-style simultaneous stacked popup</strong> (Wiktionary + OEWN + Century 1889 + Webster 1913 + Moby + FreeDict Bilingual) with instant jump chips.</li>
+            <li><strong>3-Pane Workbench</strong>: searchable index + live EDP pack toggles, full Word Dossier, and persistent FSRS recall rail.</li>
+          </ul>
+          <div class="cta"><a class="open-btn b3" href="prototype-3-lexicon-workbench.html">Launch Prototype 3</a></div>
+        </div>
+      </article>
+    </div>
+
+    <section class="matrix">
+      <h2>Feature Comparison Across All 3 Prototypes</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Capability</th>
+            <th>1. Codex Marginalia</th>
+            <th>2. Lumina Lens</th>
+            <th>3. Lexicon Workbench</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Signature Popup Behavior</strong></td>
+            <td>Marginal gloss + 1-click Pin to Margin Rail</td>
+            <td>Hover lens + Live Word Wise inline ruby slider</td>
+            <td>Simultaneous stacked multi-dict + LingQ 1-5 mastery colors</td>
+          </tr>
+          <tr>
+            <td><strong>Pronunciation &amp; IPA</strong></td>
+            <td>US / UK + 0.65x slow playback</td>
+            <td>US / UK + clickable phoneme articulation tooltips</td>
+            <td>US / UK compact header controls + inline IPA</td>
+          </tr>
+          <tr>
+            <td><strong>Study Area Architecture</strong></td>
+            <td>Editorial 3-column Scholar's Desk + FSRS Cloze</td>
+            <td>Bento dashboard + Heatmap + Synonym Sprint quiz</td>
+            <td>3-pane Power Workbench + live Pack Manager + FSRS rail</td>
+          </tr>
+          <tr>
+            <td><strong>Best Fit For</strong></td>
+            <td>Academic papers, theology, books, distraction-free study</td>
+            <td>Fast reading, language learners, GRE/SAT prep</td>
+            <td>Lexicographers, translators, heavy multi-dict researchers</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+</body>
+</html>
